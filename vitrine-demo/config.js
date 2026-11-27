@@ -1,4 +1,5 @@
 // TROCAR AQUI para cada cliente: marca, textos, cores, produtos e WhatsApp.
+// FOTO REAL: coloque a imagem na pasta fotos/ e adicione  img: "fotos/nome.jpg"  no produto (substitui o desenho).
 // Produtos e preços fictícios. Formas disponíveis: serum, jar, tube, lipstick, perfume, ring, necklace, earring, dress, bag
 window.VITRINE = {
   whatsapp: "5511999999999", // número da loja, só dígitos com 55 + DDD

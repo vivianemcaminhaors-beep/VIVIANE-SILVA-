@@ -64,3 +64,4 @@ select,input{width:100%;padding:9px;border:1px solid #cdb9b3;border-radius:8px;b
 .err{color:#b00020;min-height:1.2em;font:13px system-ui,sans-serif;margin:0 0 8px}
 @media(max-width:700px){.ritual,.pgrid,.trust ul{grid-template-columns:1fr}.item{width:120px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.item img,.pimg img,.citems img{width:100%;height:auto;border-radius:10px;object-fit:cover}.citems img{width:44px}.item img{aspect-ratio:3/4}
