@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Vitrine Demo</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="demobar" role="region" aria-label="Modo demonstração">
+  <span>Modo demonstração · escolha o nicho:</span>
+  <div id="niches" class="chips"></div>
+</div>
+
+<header class="top">
+  <a class="brand" id="brand" href="#">Marca</a>
+  <button class="cartbtn" id="openCart" type="button" aria-label="Abrir cesta">Cesta <b id="cartCount">0</b></button>
+</header>
+
+<main>
+  <section class="scene" id="scene">
+    <div class="arches" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="headline">
+      <p class="eyebrow" id="eyebrow"></p>
+      <h1 id="headline"></h1>
+      <p class="sub" id="sub"></p>
+    </div>
+    <div class="shelf" id="shelf" tabindex="0" aria-label="Produtos, deslize para o lado"></div>
+    <div class="plank" aria-hidden="true"></div>
+    <p class="hint">Deslize para o lado · toque em um produto</p>
+  </section>
+
+  <section class="ritual">
+    <div class="ritual-text">
+      <p class="eyebrow">Sua escolha</p>
+      <h2 id="ritualTitle"></h2>
+      <p id="ritualSub"></p>
+    </div>
+    <div class="basketcard">
+      <div class="basket" aria-hidden="true"></div>
+      <div class="totalchip"><small>Total</small><strong id="miniTotal">R$ 0,00</strong></div>
+      <button class="btn" id="openCart2" type="button">Ver cesta</button>
+    </div>
+  </section>
+
+  <section class="trust">
+    <h3>Compra segura</h3>
+    <ul>
+      <li><b>Sem dados de cartão aqui.</b> O pagamento é feito no WhatsApp ou em link de pagamento oficial.</li>
+      <li><b>Preço conferido no fechamento.</b> O valor final é sempre confirmado pela loja.</li>
+      <li><b>Seus dados só para o pedido.</b> Nome e contato não são guardados em servidor.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Site de demonstração com produtos fictícios. Nenhum pedido real é gerado.</footer>
+
+<dialog id="prodDlg" aria-labelledby="pName">
+  <button class="x" type="button" data-close aria-label="Fechar">×</button>
+  <div class="pgrid">
+    <div class="pimg" id="pImg"></div>
+    <div class="pinfo">
+      <h3 id="pName"></h3>
+      <p class="price" id="pPrice"></p>
+      <p id="pDesc"></p>
+      <label for="pVar" class="lbl" id="pVarLbl">Opção</label>
+      <select id="pVar"></select>
+      <button class="btn" id="pAdd" type="button">Adicionar à cesta</button>
+      <h4>Avaliações</h4>
+      <ul class="reviews" id="pRev"></ul>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="cartDlg" aria-labelledby="cTitle">
+  <button class="x" type="button" data-close aria-label="Fechar">×</button>
+  <h3 id="cTitle">Sua cesta</h3>
+  <ul id="cItems" class="citems"></ul>
+  <p class="empty" id="cEmpty">Sua cesta está vazia.</p>
+  <div class="ctotal"><span>Total</span><strong id="cTotal">R$ 0,00</strong></div>
+  <form id="ckForm" novalidate autocomplete="off">
+    <label>Nome<input id="fNome" maxlength="60" required></label>
+    <label>WhatsApp (com DDD)<input id="fTel" inputmode="numeric" maxlength="15" placeholder="11 91234-5678" required></label>
+    <label class="hp" aria-hidden="true">Não preencha<input id="fHp" tabindex="-1" autocomplete="off"></label>
+    <p class="err" id="fErr" role="alert"></p>
+    <button class="btn" type="submit">Finalizar pelo WhatsApp</button>
+  </form>
+</dialog>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
