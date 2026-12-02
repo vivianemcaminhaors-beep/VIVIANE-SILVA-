@@ -8,7 +8,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') fim(405, false, 'metodo');
 if (!hash_equals($TOKEN, (string)($_POST['token'] ?? ''))) fim(403, false, 'chave');
 $f = $_FILES['arquivo'] ?? null;
 if (!$f || $f['error'] !== UPLOAD_ERR_OK) fim(400, false, 'arquivo');
-if ($f['size'] > 500 * 1024 * 1024) fim(413, false, 'grande');
+if ($f['size'] > 100 * 1024 * 1024) fim(413, false, 'grande');
 $ext = strtolower(pathinfo($f['name'], PATHINFO_EXTENSION));
 $permitidos = ['jpg' => ['image/jpeg'], 'jpeg' => ['image/jpeg'], 'mp4' => ['video/mp4'], 'webm' => ['video/webm'], 'mov' => ['video/quicktime', 'video/mp4']];
 if (!isset($permitidos[$ext])) fim(415, false, 'tipo');

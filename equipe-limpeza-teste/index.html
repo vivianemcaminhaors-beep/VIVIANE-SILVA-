@@ -639,7 +639,7 @@ function drawItems(){if(!R)return;const k=R[0];const[d,t]=stat(R);$('rc').textCo
  const thumbs=mid.length?`<div class="thumbs">${mid.map((m,i)=>`<button class="tm" data-mid="${i}">${m.tipo==='foto'?`<img src="${m.url}">`:`<video src="${m.url}" muted></video>`}<span>${m.tipo==='foto'?'📸':'🎥'} ${m.label}${m.prova?' · prova':''} ${m.enviado?'✅':'⏳'}</span></button>`).join('')}</div>`:'';
  const nF=mid.filter(x=>x.tipo==='foto').length,nV=mid.filter(x=>x.tipo==='video').length;
  const media=`<button class="it foto" data-foto="1"><span class="ic">📸</span><span><span class="tt">Foto com data e hora</span><br><span class="tx">${nF?nF+' foto(s) neste cômodo':'Tira a foto. Logo, data e hora ficam na imagem'}</span></span></button>
-<button class="it vid" data-video="1"><span class="ic">🎥</span><span><span class="tt">Vídeo</span><br><span class="tx">${nV?nV+' vídeo(s)':'Marca do Maré, data e hora gravadas no vídeo'}</span></span></button>`+thumbs;
+<button class="it vid" data-video="1"><span class="ic">🎥</span><span><span class="tt">Vídeo curto (até 10 s)</span><br><span class="tx">${nV?nV+' vídeo(s)':'Vídeo curto, até 10 segundos. Marca, data e hora gravadas no vídeo'}</span></span></button>`+thumbs;
  const its=items(R);
  const mon=its.filter(i=>i[0]==='MONTAGEM').map(i=>{const dn=S.done[key(k,i)]?'done':'';
   return `<button class="it mt ${dn}" data-m="1"><span class="ic">📸</span><span><span class="tt">Padrão de entrega</span><br><span class="tx">É assim que o cômodo fica pronto. Toque para ver a foto e a montagem</span></span></button>`}).join('');
@@ -721,6 +721,8 @@ function marca(g,w,h,t,sala){
 let _tt;function toast(txt,ms){aviso(txt);clearTimeout(_tt);if(ms)_tt=setTimeout(()=>aviso(''),ms)}
 function aviso(txt){let a=document.getElementById('avisoMid');if(!a){a=document.createElement('div');a.id='avisoMid';a.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99;background:#0E4955;color:#FAF6EA;padding:14px;text-align:center;font:600 15px -apple-system,sans-serif';document.body.appendChild(a)}
  a.textContent=txt||'';a.style.display=txt?'block':'none'}
+const VIDEO_MAX=10;
+function duracaoVideo(file){return new Promise(res=>{const v=document.createElement('video');v.preload='metadata';const u=URL.createObjectURL(file);v.onloadedmetadata=()=>{URL.revokeObjectURL(u);res(v.duration)};v.onerror=()=>{URL.revokeObjectURL(u);res(NaN)};v.src=u})}
 async function carimbarVideo(file,sala){
  const v=document.createElement('video');v.muted=true;v.playsInline=true;v.src=URL.createObjectURL(file);
  await new Promise((res,rej)=>{v.onloadedmetadata=res;v.onerror=()=>rej(new Error('video'))});
@@ -792,7 +794,10 @@ $('inFoto').onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];ev.t
   else pular({view:'sheet',k,sheet:'mid',mid:MEDIA[k].length-1})}
  catch(e){alert('Não deu para carimbar esta foto. Tente outra.')}};
 $('inVideo').onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];ev.target.value='';picking=false;if(!f||!R)return;
- const k=R[0],sala=R[1];let blob=f,t=agora(),ext=(f.name.split('.').pop()||'mp4').toLowerCase(),semMarca=false;
+ const k=R[0],sala=R[1];
+ const dur=await duracaoVideo(f);
+ if(isFinite(dur)&&dur>VIDEO_MAX+0.5){alert('Vídeo muito longo ('+Math.round(dur)+' segundos). Grave um vídeo curto de até '+VIDEO_MAX+' segundos.');return}
+ let blob=f,t=agora(),ext=(f.name.split('.').pop()||'mp4').toLowerCase(),semMarca=false;
  aviso('Gravando a marca do Maré no vídeo… não feche esta tela');
  try{const r=await carimbarVideo(f,sala);blob=r.blob;t=r.when;ext=r.ext}catch(e){semMarca=true;alert('Não deu para gravar a marca neste vídeo. Ele foi guardado sem marca; a data e a hora ficam no nome do arquivo.')}
  aviso('');
