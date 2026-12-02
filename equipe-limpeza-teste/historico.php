@@ -26,6 +26,37 @@ if ($a === 'sessao') {
   ftruncate($fp, 0); rewind($fp); fwrite($fp, json_encode($novo, JSON_UNESCAPED_UNICODE)); fflush($fp); flock($fp, LOCK_UN); fclose($fp);
   fim(200, ['ok' => true]);
 }
+
+function senha_ok() { global $SENHA_HASH; if (!password_verify((string)($_POST['senha'] ?? ''), $SENHA_HASH)) { sleep(2); fim(403, ['ok' => false, 'msg' => 'senha']); } }
+if ($a === 'arq') { // entrega foto/vídeo só com a senha da administradora
+  senha_ok();
+  $d = (string)($_POST['d'] ?? ''); $n = (string)($_POST['n'] ?? '');
+  if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) || !preg_match('/^[A-Za-z0-9._-]+$/', $n) || strpos($n, '..') !== false) fim(400, ['ok' => false, 'msg' => 'nome']);
+  $f = __DIR__ . "/uploads/$d/$n";
+  if (!is_file($f)) fim(404, ['ok' => false, 'msg' => 'nao']);
+  $tipos = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'mp4' => 'video/mp4', 'webm' => 'video/webm', 'mov' => 'video/quicktime'];
+  $e = strtolower(pathinfo($n, PATHINFO_EXTENSION));
+  if (!isset($tipos[$e])) fim(415, ['ok' => false, 'msg' => 'tipo']);
+  header_remove('Content-Type'); header('Content-Type: ' . $tipos[$e]); header('Content-Length: ' . filesize($f)); header('X-Content-Type-Options: nosniff'); header('Cache-Control: private, max-age=3600');
+  readfile($f); exit;
+}
+if ($a === 'apagar') { // a administradora apaga uma mídia ou uma limpeza inteira
+  senha_ok();
+  $id = preg_replace('/[^A-Za-z0-9]/', '', (string)($_POST['id'] ?? ''));
+  if ($id === '') fim(400, ['ok' => false, 'msg' => 'id']);
+  $mi = "$dir/m-$id.jsonl";
+  $n = (string)($_POST['n'] ?? '');
+  if ($n !== '') { // só uma mídia
+    if (!preg_match('/^[A-Za-z0-9._-]+$/', $n) || strpos($n, '..') !== false) fim(400, ['ok' => false, 'msg' => 'nome']);
+    $mant = [];
+    if (is_file($mi)) foreach (file($mi, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $l) { $x = json_decode($l, true); if (!$x) continue; if (($x['n'] ?? '') === $n) { @unlink(__DIR__ . '/uploads/' . preg_replace('/[^0-9-]/', '', (string)($x['d'] ?? '')) . '/' . $n); continue; } $mant[] = $l; }
+    file_put_contents($mi, $mant ? implode("\n", $mant) . "\n" : '', LOCK_EX);
+    fim(200, ['ok' => true]);
+  }
+  if (is_file($mi)) foreach (file($mi, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $l) { $x = json_decode($l, true); if ($x && !empty($x['n']) && preg_match('/^[A-Za-z0-9._-]+$/', $x['n'])) @unlink(__DIR__ . '/uploads/' . preg_replace('/[^0-9-]/', '', (string)($x['d'] ?? '')) . '/' . $x['n']); }
+  @unlink($mi); @unlink("$dir/s-$id.json");
+  fim(200, ['ok' => true]);
+}
 if ($a === 'lista') {
   if (!password_verify((string)($_POST['senha'] ?? ''), $SENHA_HASH)) { sleep(2); fim(403, ['ok' => false, 'msg' => 'senha']); }
   $out = [];

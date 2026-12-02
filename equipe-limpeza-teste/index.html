@@ -702,8 +702,9 @@ function abrirMid(i){const item=(MEDIA[R[0]]||[])[i];if(!item)return;
  $('sbx').innerHTML=`<div class="top"><button type="button" class="back" id="sv">← Voltar</button></div><h3>${item.tipo==='foto'?'📸 Foto com data e hora':'🎥 Vídeo'} · ${item.room}</h3>
  ${item.tipo==='foto'?`<img class="prev" src="${item.url}">`:`<video class="prev" src="${item.url}" controls></video>`}
  <div class="cap">${item.label}</div><div class="cap" id="stmid" style="font-weight:700">${item.enviado?'✅ Salvo no Maré (enviado)':'⏳ Guardado no celular. Falta enviar ao Maré'}</div>
- <div class="sbtn"><button class="btn" id="msv">Salvar</button><button class="btn gold" id="msh">Compartilhar</button><button class="btn ghost" id="mx">← Voltar</button></div>`;
+ <div class="sbtn"><button class="btn" id="msv">Salvar</button><button class="btn gold" id="msh">Compartilhar</button><button class="btn ghost" id="mx">← Voltar</button></div><button class="btn ghost" id="mdel" style="width:100%;margin-top:8px;color:#a02020;border-color:#a02020">🗑️ Excluir do celular</button>`;
  $('sheet').classList.remove('hide');
+ $('mdel').onclick=()=>excluirMid(item);
  $('sv').onclick=voltar;$('mx').onclick=voltar;$('msv').onclick=()=>{baixar(item);toast('✅ Salvo no celular (veja em Downloads ou Arquivos)',3500)};$('msh').onclick=()=>compartilhar(item)}
 $('sheet').onclick=e=>{if(e.target.id==='sheet')voltar()};
 
@@ -755,7 +756,7 @@ async function carimbarVideo(file,sala){
 const BD=(()=>{let p;const abre=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('mareMidia',1);r.onupgradeneeded=()=>r.result.createObjectStore('m',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
  const tx=async(modo,fn)=>{const db=await abre();return new Promise((res,rej)=>{const t=db.transaction('m',modo);const r=fn(t.objectStore('m'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})};
  const limpo=i=>{const o=Object.assign({},i);delete o.url;return o};
- return{put:i=>tx('readwrite',s=>s.put(limpo(i))).catch(()=>{}),todos:()=>tx('readonly',s=>s.getAll()).catch(()=>[]),limpa:()=>tx('readwrite',s=>s.clear()).catch(()=>{})}})();
+ return{put:i=>tx('readwrite',s=>s.put(limpo(i))).catch(()=>{}),todos:()=>tx('readonly',s=>s.getAll()).catch(()=>[]),limpa:()=>tx('readwrite',s=>s.clear()).catch(()=>{}),del:id=>tx('readwrite',s=>s.delete(id)).catch(()=>{})}})();
 
 function todasMid(){return Object.values(MEDIA).flat()}
 function painelMid(){const a=todasMid(),ok=a.filter(x=>x.enviado).length,pend=a.length-ok;
@@ -854,7 +855,7 @@ $('inVideo').onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];ev.
  addMid(item);pular({view:'sheet',k,sheet:'mid',mid:MEDIA[k].length-1})};
 
 $('reset').onclick=()=>{const naoEnv=Object.values(MEDIA).flat().filter(m=>!m.enviado).length+((S.sessao&&S.sessao.pendente)?1:0);if(naoEnv&&!confirm('⚠️ Ainda há '+naoEnv+' item(ns) que NÃO chegaram para a Viviane (sem internet?). Se continuar, eles se perdem. Quer mesmo apagar?'))return;if(confirm('Apagar as marcações, fotos e vídeos desta limpeza e começar uma nova?')){Object.values(MEDIA).flat().forEach(m=>m.url&&URL.revokeObjectURL(m.url));Object.keys(MEDIA).forEach(k=>delete MEDIA[k]);BD.limpa();painelMid();S={tipo:S.tipo,h:S.h,berco:S.berco,pet:S.pet,equipe:S.equipe||'',dataLimpeza:'',done:{}};save();pintarSessao();go({view:'home'},'replace')}};
-BD.todos().then(a=>{(a||[]).sort((x,y)=>String(x.id).localeCompare(String(y.id))).forEach(i=>{i.url=URL.createObjectURL(i.blob);(MEDIA[i.k]=MEDIA[i.k]||[]).push(i)});if(R)drawItems();painelMid();subirPendentes()});
+BD.todos().then(a=>{(a||[]).sort((x,y)=>String(x.id).localeCompare(String(y.id))).forEach(i=>{i.url=URL.createObjectURL(i.blob);(MEDIA[i.k]=MEDIA[i.k]||[]).push(i)});if(R)drawItems();painelMid();subirPendentes();limparAntigas()});
 function repFoto(key){const x=(S.rep||{})[key];if(!x)return null;return (MEDIA.reposicao||[]).find(m=>m.id===x.id)||null}
 let REPLISTA=[];
 function montarChk(){const c=camas();REPLISTA=[];
@@ -883,6 +884,21 @@ $('concluir').onclick=()=>{const falta=repFaltando();if(falta.length){alert('Fal
  $('resumo').classList.remove('hide');$('resumo').scrollIntoView();
  finalizarLimpeza(pr,L)};
 $('copy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('rtx').textContent);$('copy').textContent='Copiado ✓'};
+/* ===== limpeza do celular: excluir e apagar após 24 horas ===== */
+const DIA=86400000;
+function idTs(m){return parseInt(String(m.id),10)||0}
+function tirarMid(m){const l=MEDIA[m.k]||[];const i=l.indexOf(m);if(i>=0)l.splice(i,1);m.url&&URL.revokeObjectURL(m.url);BD.del(m.id);
+ if(S.rep)Object.keys(S.rep).forEach(x=>{if(S.rep[x]&&S.rep[x].id===m.id)delete S.rep[x]})}
+function excluirMid(item){
+ const msg=item.enviado?'Excluir esta '+(item.tipo==='foto'?'foto':'vídeo')+' do celular?\n\nA cópia que já foi enviada continua guardada com a Viviane.':'⚠️ Esta '+(item.tipo==='foto'?'foto':'vídeo')+' ainda NÃO chegou para a Viviane. Se excluir, ela se perde.\n\nExcluir mesmo assim?';
+ if(!confirm(msg))return;tirarMid(item);save();voltar();if(R)drawItems();painelMid();toast('🗑️ Excluído do celular',2500)}
+function limparAntigas(){let mudou=false;
+ Object.keys(MEDIA).forEach(k=>{(MEDIA[k]||[]).slice().forEach(m=>{if(m.enviado&&Date.now()-idTs(m)>DIA){tirarMid(m);mudou=true}})});
+ const x=S.sessao;
+ if(x&&x.fim&&!x.pendente&&Date.now()-new Date(x.fim).getTime()>DIA&&!todasMid().length){S={tipo:S.tipo,h:S.h,berco:S.berco,pet:S.pet,equipe:S.equipe||'',dataLimpeza:'',done:{}};mudou=true}
+ if(mudou){save();pintarSessao();paintHome();if(R)drawItems();painelMid()}}
+setInterval(limparAntigas,3600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)limparAntigas()});
+
 /* ===== histórico: iniciar / concluir limpeza ===== */
 function fmtDH(iso){const d=new Date(iso);return d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
 function pintarSessao(){const b=$('sessaoBox');if(!b)return;const x=S.sessao;

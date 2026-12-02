@@ -1,4 +1,3 @@
+# Nada daqui abre pelo navegador: só a administradora vê, pelo histórico (com senha).
 Options -Indexes
-<FilesMatch "\.(php|phtml|php[0-9]|pl|py|cgi|sh)$">
-  Require all denied
-</FilesMatch>
+Require all denied
