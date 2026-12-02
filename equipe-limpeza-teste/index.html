@@ -225,6 +225,7 @@ pre{white-space:pre-wrap;background:#fff;border-radius:12px;padding:10px;border:
 <h1>App de limpeza do Maré</h1>
 <div class="obsx" data-obsx="full" role="note"></div>
 <div class="lousa"><h3>📌 Lousa de recados</h3><div id="lousaSt" style="font-size:12px;color:#5b6b6f"></div><div id="lousaLista"></div><button class="btn gold" id="novoRecado" style="width:100%;margin-top:6px">➕ Novo recado</button><div style="font-size:12px;color:#5b6b6f;margin-top:6px">Todos podem escrever, editar e apagar. Fica salvo para todo mundo ver.</div></div>
+<div class="lousa" id="sessaoBox" style="background:#fff"></div>
 <div class="cfg">
  <div id="cfgFixa" class="cfgfixa hide"></div>
  <div class="seg tipos"><b>Limpeza</b><button data-tipo="padrao">Padrão</button><button data-tipo="detalhada">Detalhada</button></div>
@@ -810,20 +811,20 @@ function aplicarCfg(c){if(!c||!c.definida)return;CFG=c;
  S.h=String(c.hospedes);S.berco=c.berco?'sim':'nao';S.pet=!!c.pet;S.tipo=(c.pet||c.tipo==='detalhada')?'detalhada':'padrao';save();
  document.querySelector('.cfg').classList.add('travado');
  const f=$('cfgFixa');f.classList.remove('hide');
- f.innerHTML=`📋 <b>Definido pela Viviane para esta limpeza</b><br>${S.tipo==='detalhada'?'Limpeza <b>Detalhada</b>':'Limpeza <b>Padrão</b>'} · <b>${c.hospedes}</b> hóspede${c.hospedes>1?'s':''} · ${c.pet?'🐾 <b>com pet</b>':'sem pet'} · ${c.berco?'🍼 <b>com berço</b>':'sem berço'}${c.data?' · 📅 '+esc(c.data):''}<small>Já vem tudo certo. É só seguir o que aparece no app.</small>`;
+ f.innerHTML=`📋 <b>Definido pela Viviane para esta limpeza</b><br>${S.tipo==='detalhada'?'Limpeza <b>Detalhada</b>':'Limpeza <b>Padrão</b>'} · <b>${c.hospedes}</b> hóspede${c.hospedes>1?'s':''} · ${c.pet?'🐾 <b>com pet</b>':'sem pet'} · ${c.berco?'🍼 <b>com berço</b>':'sem berço'}${c.data?' · 📅 '+esc(String(c.data).replace(/^(\d{4})-(\d{2})-(\d{2})$/,'$3/$2/$1')):''}<small>Já vem tudo certo. É só seguir o que aparece no app.</small>`;
  paintHome();paintNav();if(CUR.view==='chk')montarChk();if(CUR.view==='room')abrirComodo(CUR.k)}
 async function lerCfg(){try{const r=await fetch('limpeza.php?a=ler&token='+ENVIO.token+'&t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.ok&&j.cfg&&j.cfg.definida){try{localStorage.setItem('mareCfg',JSON.stringify(j.cfg))}catch(e){}aplicarCfg(j.cfg)}}catch(e){}}
 if(CFG)aplicarCfg(CFG);lerCfg();document.addEventListener('visibilitychange',()=>{if(!document.hidden)lerCfg()});
 let subindo=false;
 async function subirPendentes(){if(subindo)return;if(!navigator.onLine){painelMid();return}subindo=true;let falhou=false;
  try{for(const it of Object.values(MEDIA).flat()){if(it.enviado)continue;
-  const fd=new FormData();fd.append('token',ENVIO.token);fd.append('arquivo',it.blob,it.name);fd.append('id',String(it.id));fd.append('comodo',it.room||'');fd.append('quando',it.label||'');fd.append('equipe',S.equipe||'');
+  const fd=new FormData();fd.append('token',ENVIO.token);fd.append('arquivo',it.blob,it.name);fd.append('id',String(it.id));fd.append('comodo',it.room||'');fd.append('quando',it.label||'');fd.append('equipe',S.equipe||'');fd.append('sessao',it.sessao||'');
   const r=await fetch(ENVIO.url,{method:'POST',body:fd});const j=await r.json().catch(()=>({}));
   if(r.ok&&j.ok){it.enviado=true;BD.put(it);if(R)drawItems();painelMid();toast('✅ Enviado para o Maré: '+(it.tipo==='foto'?'foto':'vídeo')+' · '+it.room,3000)}else{falhou=true;break}}}catch(e){falhou=true}
- subindo=false;painelMid();if(falhou)toast('⏳ Guardado no celular. Vou enviar quando a internet voltar.',4000)}
+ subindo=false;painelMid();sincSessao();if(falhou)toast('⏳ Guardado no celular. Vou enviar quando a internet voltar.',4000)}
 window.addEventListener('online',subirPendentes);document.addEventListener('visibilitychange',()=>{if(!document.hidden)subirPendentes()});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-function addMid(item){item.id=Date.now()+'-'+Math.random().toString(36).slice(2,7);item.k=item.k||R[0];(MEDIA[item.k]=MEDIA[item.k]||[]).push(item);BD.put(item);drawItems();painelMid();toast('✅ Salvo no celular. Enviando para o Maré…',3000);subirPendentes()}
+function addMid(item){if(!S.sessao||S.sessao.fim)iniciarLimpeza(true);item.sessao=S.sessao.id;item.id=Date.now()+'-'+Math.random().toString(36).slice(2,7);item.k=item.k||R[0];(MEDIA[item.k]=MEDIA[item.k]||[]).push(item);BD.put(item);drawItems();painelMid();toast('✅ Salvo no celular. Enviando para o Maré…',3000);subirPendentes()}
 function baixar(item){const a=document.createElement('a');a.href=item.url;a.download=item.name;document.body.appendChild(a);a.click();a.remove()}
 async function compartilhar(item){
  const file=new File([item.blob],item.name,{type:item.blob.type||(item.tipo==='foto'?'image/jpeg':'video/mp4')});
@@ -852,7 +853,7 @@ $('inVideo').onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];ev.
  const item={k,tipo:'video',blob,url:URL.createObjectURL(blob),label:t.label,name:'mare-'+slug(k)+'-'+t.fn+(semMarca?'-sem-marca':'')+'.'+ext,room:sala};
  addMid(item);pular({view:'sheet',k,sheet:'mid',mid:MEDIA[k].length-1})};
 
-$('reset').onclick=()=>{if(confirm('Apagar as marcações, fotos e vídeos desta limpeza?')){Object.values(MEDIA).flat().forEach(m=>m.url&&URL.revokeObjectURL(m.url));Object.keys(MEDIA).forEach(k=>delete MEDIA[k]);BD.limpa();painelMid();S={tipo:S.tipo,h:S.h,berco:S.berco,pet:S.pet,equipe:S.equipe||'',dataLimpeza:'',done:{}};save();go({view:'home'},'replace')}};
+$('reset').onclick=()=>{const naoEnv=Object.values(MEDIA).flat().filter(m=>!m.enviado).length+((S.sessao&&S.sessao.pendente)?1:0);if(naoEnv&&!confirm('⚠️ Ainda há '+naoEnv+' item(ns) que NÃO chegaram para a Viviane (sem internet?). Se continuar, eles se perdem. Quer mesmo apagar?'))return;if(confirm('Apagar as marcações, fotos e vídeos desta limpeza e começar uma nova?')){Object.values(MEDIA).flat().forEach(m=>m.url&&URL.revokeObjectURL(m.url));Object.keys(MEDIA).forEach(k=>delete MEDIA[k]);BD.limpa();painelMid();S={tipo:S.tipo,h:S.h,berco:S.berco,pet:S.pet,equipe:S.equipe||'',dataLimpeza:'',done:{}};save();pintarSessao();go({view:'home'},'replace')}};
 BD.todos().then(a=>{(a||[]).sort((x,y)=>String(x.id).localeCompare(String(y.id))).forEach(i=>{i.url=URL.createObjectURL(i.blob);(MEDIA[i.k]=MEDIA[i.k]||[]).push(i)});if(R)drawItems();painelMid();subirPendentes()});
 function repFoto(key){const x=(S.rep||{})[key];if(!x)return null;return (MEDIA.reposicao||[]).find(m=>m.id===x.id)||null}
 let REPLISTA=[];
@@ -879,8 +880,29 @@ $('concluir').onclick=()=>{const falta=repFaltando();if(falta.length){alert('Fal
  const pr=D.rooms.map(r=>{const[d,t]=stat(r);return '• '+r[1]+': '+d+' de '+t}).join('\n');
  const ber=BERCO()?'SIM. '+D.obs.berco.replace(/<[^>]+>/g,'')+' Item no quarto de solteiro e no checklist: Berço montado e roupa do berço':'não';
  $('rtx').textContent=`Limpeza do Maré\nData: ${$('mData').value||'(sem data)'}\nResponsável: ${$('mResp').value||'(sem nome)'}\nTipo: ${tipoNome()} · ${S.h} hóspede(s)\nEquipe: ${($('mEquipe')&&$('mEquipe').value)||S.equipe||'(não informada)'}\nBerço: ${ber}\nCômodos:\n${pr}\nReposição:\n${L.join('\n')}\nConferência final essencial do padrão do Maré: feita\nFotos e vídeos (data e hora locais):\n${midResumo()}`;
- $('resumo').classList.remove('hide');$('resumo').scrollIntoView()};
+ $('resumo').classList.remove('hide');$('resumo').scrollIntoView();
+ finalizarLimpeza(pr,L)};
 $('copy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('rtx').textContent);$('copy').textContent='Copiado ✓'};
+/* ===== histórico: iniciar / concluir limpeza ===== */
+function fmtDH(iso){const d=new Date(iso);return d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
+function pintarSessao(){const b=$('sessaoBox');if(!b)return;const x=S.sessao;
+ if(!x){b.innerHTML='<h3>🧹 Limpeza</h3><div style="font-size:14px;margin-bottom:8px">Quando chegar no apartamento, toque para começar. Assim tudo que você enviar fica guardado nesta limpeza.</div><button class="btn gold" id="iniLimp" style="width:100%">▶️ Iniciar limpeza</button>';$('iniLimp').onclick=()=>iniciarLimpeza()}
+ else if(!x.fim){b.innerHTML='<h3>🧹 Limpeza em andamento</h3><div style="font-size:14px">Começou em <b>'+fmtDH(x.inicio)+'</b>. Tire as fotos de cada cômodo e do checklist de reposição. No final, toque em Concluir limpeza.</div>'}
+ else{b.innerHTML='<h3>✅ Limpeza concluída</h3><div style="font-size:14px">Terminou em <b>'+fmtDH(x.fim)+'</b>'+(x.pendente?'<br>⏳ Falta enviar o histórico para a Viviane. Vou enviar quando tiver internet.':'<br>Guardada no histórico da Viviane.')+'<br>Para a próxima limpeza, toque em <b>Começar nova limpeza</b> (no fim desta tela) e depois em Iniciar.</div>'}}
+function iniciarLimpeza(auto){if(S.sessao&&!S.sessao.fim)return;S.sessao={id:'L'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),inicio:new Date().toISOString(),pendente:true};save();pintarSessao();if(!auto)toast('▶️ Limpeza iniciada',2500);sincSessao()}
+function finalizarLimpeza(pr,L){if(!S.sessao)iniciarLimpeza(true);
+ const x=S.sessao;x.fim=new Date().toISOString();x.pendente=true;
+ x.dados={equipe:($('mEquipe')&&$('mEquipe').value)||S.equipe||'',responsavel:$('mResp').value||'',h:S.h,pet:!!S.pet,berco:S.berco==='sim',tipo:S.tipo,dataLimpeza:$('mData').value||S.dataLimpeza||'',comodos:pr.split('\n'),reposicao:L,resumo:$('rtx').textContent};
+ save();pintarSessao();toast('✅ Limpeza concluída. Guardando no histórico…',3500);sincSessao()}
+let sincando=false;
+async function sincSessao(){const x=S.sessao;if(!x||!x.pendente||sincando||!navigator.onLine)return;sincando=true;
+ try{const fd=new FormData();fd.append('token',ENVIO.token);fd.append('a','sessao');fd.append('id',x.id);fd.append('inicio',x.inicio);fd.append('fim',x.fim||'');fd.append('equipe',(x.dados&&x.dados.equipe)||S.equipe||'');fd.append('dados',JSON.stringify(x.dados||{h:S.h,pet:!!S.pet,berco:S.berco==='sim',tipo:S.tipo}));
+  const r=await fetch('historico.php',{method:'POST',body:fd});const j=await r.json().catch(()=>({}));
+  if(r.ok&&j.ok){x.pendente=false;save();pintarSessao();if(x.fim)toast('✅ Limpeza guardada no histórico da Viviane',4000)}}catch(e){}
+ sincando=false}
+window.addEventListener('online',sincSessao);
+pintarSessao();sincSessao();
+
 /* ===== dados editáveis (painel) com fallback embutido ===== */
 async function buscar(url,ms){const ac=new AbortController();const t=setTimeout(()=>ac.abort(),ms);try{const r=await fetch(url,{cache:'no-store',signal:ac.signal});if(!r.ok)throw new Error('http');return await r.json()}finally{clearTimeout(t)}}
 function reservasDeOcupadas(oc){const ds=[...new Set(oc)].sort();const out=[];let cur=null;

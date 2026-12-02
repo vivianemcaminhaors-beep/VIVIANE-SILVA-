@@ -24,4 +24,10 @@ if (file_exists("$dir/$nome")) fim(200, true, $nome); // reenvio do mesmo arquiv
 if (!move_uploaded_file($f['tmp_name'], "$dir/$nome")) fim(500, false, 'salvar');
 $linha = [date('c'), $nome, $_POST['comodo'] ?? '', $_POST['quando'] ?? '', $_POST['equipe'] ?? ''];
 @file_put_contents(__DIR__ . '/uploads/registro.csv', implode(';', array_map(fn($x) => str_replace([';', "\n", "\r"], ' ', $x), $linha)) . "\n", FILE_APPEND | LOCK_EX);
+// índice da limpeza (para o calendário da Viviane)
+$ses = preg_replace('/[^A-Za-z0-9]/', '', (string)($_POST['sessao'] ?? ''));
+$hd = __DIR__ . '/historico';
+if (!is_dir($hd)) @mkdir($hd, 0755, true);
+$ind = $hd . '/m-' . ($ses !== '' ? substr($ses, 0, 24) : 'sem-' . date('Y-m-d')) . '.jsonl';
+@file_put_contents($ind, json_encode(['d' => date('Y-m-d'), 'n' => $nome, 'c' => (string)($_POST['comodo'] ?? ''), 'q' => (string)($_POST['quando'] ?? ''), 'e' => (string)($_POST['equipe'] ?? ''), 'h' => date('c')], JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND | LOCK_EX);
 fim(200, true, $nome);
