@@ -213,6 +213,7 @@ pre{white-space:pre-wrap;background:#fff;border-radius:12px;padding:10px;border:
 
 
 
+.cfg.travado .tipos,.cfg.travado .ctl{display:none}.cfgfixa{background:#0E4955;color:#FAF6EA;border-radius:12px;padding:12px;font-size:16px;line-height:1.4;margin-bottom:8px}.cfgfixa small{display:block;opacity:.8;margin-top:4px}
 .rec{background:#fff;border:1.5px solid #CFC2A2;border-radius:12px;padding:10px;margin:8px 0}.rec .rt{font-size:16px;line-height:1.35;word-break:break-word}.rec .rm{font-size:12px;color:#5b6b6f;margin-top:6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.rec .rm button{background:none;border:0;font-size:13px;padding:4px 6px;color:#0E4955}
 .lousa{background:#FFF8E1;border:2px solid #BD9A56;border-radius:14px;padding:12px;margin:12px 0}.lousa h3{margin:0 0 6px;color:#0E4955}
 .rep{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}.rep label{flex:1;min-width:150px}.rep .rfoto{border:1.5px solid #0E4955;background:#fff;color:#0E4955;border-radius:10px;padding:8px 10px;font-size:14px}.rep .rth{width:52px;height:52px;object-fit:cover;border-radius:8px}
@@ -225,11 +226,12 @@ pre{white-space:pre-wrap;background:#fff;border-radius:12px;padding:10px;border:
 <div class="obsx" data-obsx="full" role="note"></div>
 <div class="lousa"><h3>📌 Lousa de recados</h3><div id="lousaSt" style="font-size:12px;color:#5b6b6f"></div><div id="lousaLista"></div><button class="btn gold" id="novoRecado" style="width:100%;margin-top:6px">➕ Novo recado</button><div style="font-size:12px;color:#5b6b6f;margin-top:6px">Todos podem escrever, editar e apagar. Fica salvo para todo mundo ver.</div></div>
 <div class="cfg">
+ <div id="cfgFixa" class="cfgfixa hide"></div>
  <div class="seg tipos"><b>Limpeza</b><button data-tipo="padrao">Padrão</button><button data-tipo="detalhada">Detalhada</button></div>
- <div class="seg"><b>Hóspedes</b><button data-h="1">1</button><button data-h="2">2</button><button data-h="3">3</button><button data-h="4">4</button></div>
+ <div class="seg ctl"><b>Hóspedes</b><button data-h="1">1</button><button data-h="2">2</button><button data-h="3">3</button><button data-h="4">4</button></div>
  <div class="seg" style="align-items:center"><b>Equipe</b><input id="equipeHome" list="listaEquipes" placeholder="Quem vai limpar" style="flex:1;padding:8px 10px;border-radius:11px;border:1.5px solid #CFC2A2;font-size:15px"></div>
  <datalist id="listaEquipes"></datalist>
- <div class="seg"><b>🍼 Berço</b><button data-berco="nao">Não</button><button data-berco="sim">Sim</button></div>
+ <div class="seg ctl"><b>🍼 Berço</b><button data-berco="nao">Não</button><button data-berco="sim">Sim</button></div>
  <div class="sum" id="sum"></div>
 </div>
 <div class="prog"><span>Cômodos</span><span id="gp"></span></div>
@@ -596,7 +598,7 @@ function cfg(){document.querySelectorAll('[data-tipo]').forEach(b=>b.classList.t
  const eh=$('equipeHome');if(eh&&S.equipe!=null)eh.value=S.equipe;
  const me=$('mEquipe');if(me&&S.equipe)me.value=S.equipe;
  const md=$('mData');if(md&&S.dataLimpeza&&!md.value)md.value=S.dataLimpeza;
- const c=camas();$('sum').innerHTML=`🛏️ <b>${c.m}</b> no total (1 por hóspede) · 🧺 lençol extra: <b>${c.x?'DEIXAR, ensacado e lacrado':'não deixar'}</b> · 🍼 berço: <b>${BERCO()?'SIM, no quarto de solteiro':'não'}</b>${S.equipe?' · 👥 <b>'+S.equipe+'</b>':''}${S.dataLimpeza?' · 📅 '+S.dataLimpeza:''}`}
+ const c=camas();$('sum').innerHTML=`🛏️ <b>${c.m}</b> no total (1 por hóspede) · 🧺 lençol extra: <b>${c.x?'DEIXAR, ensacado e lacrado':'não deixar'}</b> · 🍼 berço: <b>${BERCO()?'SIM, no quarto de solteiro':'não'}</b> · 🐾 pet: <b>${S.pet?'SIM':'não'}</b>${S.equipe?' · 👥 <b>'+S.equipe+'</b>':''}${S.dataLimpeza?' · 📅 '+S.dataLimpeza:''}`}
 document.querySelectorAll('[data-tipo]').forEach(b=>b.onclick=()=>{S.tipo=b.dataset.tipo;save();paintHome();paintNav()});
 document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{S.h=b.dataset.h;save();paintHome();paintNav()});
 document.querySelectorAll('[data-berco]').forEach(b=>b.onclick=()=>{S.berco=b.dataset.berco;save();paintHome();if(CUR.view==='room'&&CUR.k==='solteiro')abrirComodo('solteiro');if(CUR.view==='chk')montarChk();paintNav()});
@@ -802,6 +804,16 @@ async function apagarRecado(id){const nome=nomeRec()||prompt('Seu nome:');if(!no
 $('novoRecado').onclick=()=>editarRecado(null);
 pintarRecados('');lerRecados();setInterval(()=>{if(!document.hidden&&$('sheet').classList.contains('hide'))lerRecados()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)lerRecados()});
+
+let CFG=null;try{CFG=JSON.parse(localStorage.getItem('mareCfg')||'null')}catch(e){}
+function aplicarCfg(c){if(!c||!c.definida)return;CFG=c;
+ S.h=String(c.hospedes);S.berco=c.berco?'sim':'nao';S.pet=!!c.pet;S.tipo=(c.pet||c.tipo==='detalhada')?'detalhada':'padrao';save();
+ document.querySelector('.cfg').classList.add('travado');
+ const f=$('cfgFixa');f.classList.remove('hide');
+ f.innerHTML=`📋 <b>Definido pela Viviane para esta limpeza</b><br>${S.tipo==='detalhada'?'Limpeza <b>Detalhada</b>':'Limpeza <b>Padrão</b>'} · <b>${c.hospedes}</b> hóspede${c.hospedes>1?'s':''} · ${c.pet?'🐾 <b>com pet</b>':'sem pet'} · ${c.berco?'🍼 <b>com berço</b>':'sem berço'}${c.data?' · 📅 '+esc(c.data):''}<small>Já vem tudo certo. É só seguir o que aparece no app.</small>`;
+ paintHome();paintNav();if(CUR.view==='chk')montarChk();if(CUR.view==='room')abrirComodo(CUR.k)}
+async function lerCfg(){try{const r=await fetch('limpeza.php?a=ler&token='+ENVIO.token+'&t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.ok&&j.cfg&&j.cfg.definida){try{localStorage.setItem('mareCfg',JSON.stringify(j.cfg))}catch(e){}aplicarCfg(j.cfg)}}catch(e){}}
+if(CFG)aplicarCfg(CFG);lerCfg();document.addEventListener('visibilitychange',()=>{if(!document.hidden)lerCfg()});
 let subindo=false;
 async function subirPendentes(){if(subindo)return;if(!navigator.onLine){painelMid();return}subindo=true;let falhou=false;
  try{for(const it of Object.values(MEDIA).flat()){if(it.enviado)continue;
@@ -840,7 +852,7 @@ $('inVideo').onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];ev.
  const item={k,tipo:'video',blob,url:URL.createObjectURL(blob),label:t.label,name:'mare-'+slug(k)+'-'+t.fn+(semMarca?'-sem-marca':'')+'.'+ext,room:sala};
  addMid(item);pular({view:'sheet',k,sheet:'mid',mid:MEDIA[k].length-1})};
 
-$('reset').onclick=()=>{if(confirm('Apagar as marcações, fotos e vídeos desta limpeza?')){Object.values(MEDIA).flat().forEach(m=>m.url&&URL.revokeObjectURL(m.url));Object.keys(MEDIA).forEach(k=>delete MEDIA[k]);BD.limpa();painelMid();S={tipo:S.tipo,h:S.h,berco:S.berco,equipe:S.equipe||'',dataLimpeza:'',done:{}};save();go({view:'home'},'replace')}};
+$('reset').onclick=()=>{if(confirm('Apagar as marcações, fotos e vídeos desta limpeza?')){Object.values(MEDIA).flat().forEach(m=>m.url&&URL.revokeObjectURL(m.url));Object.keys(MEDIA).forEach(k=>delete MEDIA[k]);BD.limpa();painelMid();S={tipo:S.tipo,h:S.h,berco:S.berco,pet:S.pet,equipe:S.equipe||'',dataLimpeza:'',done:{}};save();go({view:'home'},'replace')}};
 BD.todos().then(a=>{(a||[]).sort((x,y)=>String(x.id).localeCompare(String(y.id))).forEach(i=>{i.url=URL.createObjectURL(i.blob);(MEDIA[i.k]=MEDIA[i.k]||[]).push(i)});if(R)drawItems();painelMid();subirPendentes()});
 function repFoto(key){const x=(S.rep||{})[key];if(!x)return null;return (MEDIA.reposicao||[]).find(m=>m.id===x.id)||null}
 let REPLISTA=[];
