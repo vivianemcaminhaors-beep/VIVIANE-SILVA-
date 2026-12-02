@@ -212,6 +212,10 @@ pre{white-space:pre-wrap;background:#fff;border-radius:12px;padding:10px;border:
 .it.at.deve .tt{color:var(--teal)}
 
 
+
+.rec{background:#fff;border:1.5px solid #CFC2A2;border-radius:12px;padding:10px;margin:8px 0}.rec .rt{font-size:16px;line-height:1.35;word-break:break-word}.rec .rm{font-size:12px;color:#5b6b6f;margin-top:6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.rec .rm button{background:none;border:0;font-size:13px;padding:4px 6px;color:#0E4955}
+.lousa{background:#FFF8E1;border:2px solid #BD9A56;border-radius:14px;padding:12px;margin:12px 0}.lousa h3{margin:0 0 6px;color:#0E4955}
+.rep{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}.rep label{flex:1;min-width:150px}.rep .rfoto{border:1.5px solid #0E4955;background:#fff;color:#0E4955;border-radius:10px;padding:8px 10px;font-size:14px}.rep .rth{width:52px;height:52px;object-fit:cover;border-radius:8px}
 </style></head><body><div class="wrap">
 <nav class="goto" id="goto" aria-label="Ir para qualquer parte"></nav>
 <header><img alt="Maré" id="logoMare" src="logo-mare.png"></header>
@@ -219,6 +223,7 @@ pre{white-space:pre-wrap;background:#fff;border-radius:12px;padding:10px;border:
 <section id="home">
 <h1>App de limpeza do Maré</h1>
 <div class="obsx" data-obsx="full" role="note"></div>
+<div class="lousa"><h3>📌 Lousa de recados</h3><div id="lousaSt" style="font-size:12px;color:#5b6b6f"></div><div id="lousaLista"></div><button class="btn gold" id="novoRecado" style="width:100%;margin-top:6px">➕ Novo recado</button><div style="font-size:12px;color:#5b6b6f;margin-top:6px">Todos podem escrever, editar e apagar. Fica salvo para todo mundo ver.</div></div>
 <div class="cfg">
  <div class="seg tipos"><b>Limpeza</b><button data-tipo="padrao">Padrão</button><button data-tipo="detalhada">Detalhada</button></div>
  <div class="seg"><b>Hóspedes</b><button data-h="1">1</button><button data-h="2">2</button><button data-h="3">3</button><button data-h="4">4</button></div>
@@ -314,7 +319,7 @@ function slug(k){return ({sala:'sala',suite:'suite',cozinha:'cozinha',banho1:'ba
 
 /* ===== histórico e navegação ===== */
 let CUR={view:'home'};
-let picking=false;
+let picking=false;let repAlvo=null;
 function show(id){['home','room','chk','agenda'].forEach(s=>$(s).classList.toggle('hide',s!==id));$('fix').style.display=(id==='chk'||id==='agenda')?'none':'block';if(id!=='sheet')window.scrollTo(0,0)}
 function fecharFolha(){$('sheet').classList.add('hide')}
 function same(a,b){return JSON.stringify(a)===JSON.stringify(b)}
@@ -755,7 +760,7 @@ function painelMid(){const a=todasMid(),ok=a.filter(x=>x.enviado).length,pend=a.
  const g=$('stGeral');if(g)g.innerHTML=a.length?(pend?'⏳ '+pend+' ainda não enviada(s) · ':'')+'✅ '+ok+' enviada(s) para o Maré':'Nenhuma foto ou vídeo ainda'}
 function abrirLista(){const a=todasMid(),pend=a.filter(x=>!x.enviado).length;
  const porSala={};a.forEach((m,n)=>{(porSala[m.k]=porSala[m.k]||[]).push(m)});
- const blocos=Object.keys(porSala).map(k=>{const r=D.rooms.find(x=>x[0]===k);return `<h4>${r?r[1]:k}</h4><div class="thumbs">${porSala[k].map((m,i)=>`<button class="tm" data-k="${k}" data-i="${i}">${m.tipo==='foto'?`<img src="${m.url}">`:`<video src="${m.url}" muted></video>`}<span>${m.tipo==='foto'?'📸':'🎥'} ${m.label} ${m.enviado?'✅ enviado':'⏳ aguardando'}</span></button>`).join('')}</div>`}).join('');
+ const blocos=Object.keys(porSala).map(k=>{const r=D.rooms.find(x=>x[0]===k);return `<h4>${r?r[1]:'Checklist de reposição'}</h4><div class="thumbs">${porSala[k].map((m,i)=>`<button class="tm" data-k="${k}" data-i="${i}">${m.tipo==='foto'?`<img src="${m.url}">`:`<video src="${m.url}" muted></video>`}<span>${m.tipo==='foto'?'📸':'🎥'} ${m.label} ${m.enviado?'✅ enviado':'⏳ aguardando'}</span></button>`).join('')}</div>`}).join('');
  $('sbx').innerHTML=`<div class="top"><button type="button" class="back" id="lv">← Voltar</button></div><h3>📂 Minhas fotos e vídeos</h3>
  <div class="cap">✅ = já está salvo no Maré · ⏳ = guardado no celular, falta enviar</div>
  ${pend?'<div class="sbtn"><button class="btn gold" id="envAgora">Enviar agora ('+pend+')</button></div>':''}
@@ -764,9 +769,39 @@ function abrirLista(){const a=todasMid(),pend=a.filter(x=>!x.enviado).length;
  $('sheet').classList.remove('hide');
  $('lv').onclick=$('lv2').onclick=()=>$('sheet').classList.add('hide');
  const ea=$('envAgora');if(ea)ea.onclick=async()=>{toast('Enviando…');await subirPendentes();abrirLista()};
- document.querySelectorAll('#sbx .tm').forEach(e=>e.onclick=()=>{const k=e.dataset.k,i=+e.dataset.i,antes=R;R=D.rooms.find(x=>x[0]===k);abrirMid(i);
+ document.querySelectorAll('#sbx .tm').forEach(e=>e.onclick=()=>{const k=e.dataset.k,i=+e.dataset.i,antes=R;R=D.rooms.find(x=>x[0]===k)||['reposicao','Checklist de reposição'];abrirMid(i);
   const volta=()=>{R=antes;abrirLista()};$('sv').onclick=$('mx').onclick=volta})}
 $('abrirLista').onclick=abrirLista;
+
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let RECADOS=[];try{RECADOS=JSON.parse(localStorage.getItem('mareRecados')||'[]')}catch(e){}
+const nomeRec=()=>localStorage.getItem('mareNome')||S.equipe||'';
+function pintarRecados(msg){const b=$('lousaLista');if(!b)return;
+ b.innerHTML=RECADOS.length?RECADOS.map(r=>`<div class="rec"><div class="rt">${esc(r.texto).replace(/\n/g,'<br>')}</div><div class="rm"><span>${esc(r.autor)} · ${esc(r.criado)}${r.editado?' · editado por '+esc(r.por||'')+' em '+esc(r.editado):''}</span><span><button data-e="${esc(r.id)}">✏️ Editar</button><button data-d="${esc(r.id)}">🗑️ Apagar</button></span></div></div>`).join(''):'<div class="rm">Nenhum recado ainda.</div>';
+ $('lousaSt').textContent=msg||'';
+ b.querySelectorAll('[data-e]').forEach(e=>e.onclick=()=>editarRecado(e.dataset.e));
+ b.querySelectorAll('[data-d]').forEach(e=>e.onclick=()=>apagarRecado(e.dataset.d))}
+async function recApi(op,dados){const fd=new FormData();fd.append('token',ENVIO.token);fd.append('a',op);Object.entries(dados||{}).forEach(([k,v])=>fd.append(k,v));
+ const r=await fetch('recados.php',{method:'POST',body:fd,cache:'no-store'});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.msg||'erro');return j}
+function guardarRecados(j){RECADOS=j.itens;try{localStorage.setItem('mareRecados',JSON.stringify(RECADOS))}catch(e){}pintarRecados('')}
+async function lerRecados(){try{const r=await fetch('recados.php?a=ler&token='+ENVIO.token+'&t='+Date.now(),{cache:'no-store'});const j=await r.json();if(j.ok)guardarRecados(j);else pintarRecados('Não consegui atualizar os recados agora')}catch(e){pintarRecados('Sem internet: mostrando o último recado salvo')}}
+function editarRecado(id){const r=id?RECADOS.find(x=>x.id===id):null;
+ $('sbx').innerHTML=`<div class="top"><button type="button" class="back" id="rv">← Voltar</button></div><h3>${r?'✏️ Editar recado':'📌 Novo recado'}</h3>
+ <input id="rNome" placeholder="Seu nome" value="${esc(nomeRec())}" style="width:100%;padding:10px;border-radius:10px;border:1.5px solid #CFC2A2;font-size:16px;margin-bottom:8px;box-sizing:border-box">
+ <textarea id="rTxt" rows="6" maxlength="1000" placeholder="Escreva o recado" style="width:100%;padding:10px;border-radius:10px;border:1.5px solid #CFC2A2;font-size:16px;box-sizing:border-box">${esc(r?r.texto:'')}</textarea>
+ <div class="sbtn"><button class="btn" id="rOk">Salvar recado</button><button class="btn ghost" id="rNo">Cancelar</button></div>`;
+ $('sheet').classList.remove('hide');
+ $('rv').onclick=$('rNo').onclick=fecharFolha;
+ $('rOk').onclick=async()=>{const nome=$('rNome').value.trim(),txt=$('rTxt').value.trim();
+  if(!nome){alert('Escreva seu nome.');return}if(!txt){alert('Escreva o recado.');return}
+  localStorage.setItem('mareNome',nome);$('rOk').disabled=true;
+  try{guardarRecados(await recApi(r?'edit':'add',{id:r?r.id:'',texto:txt,autor:nome}));fecharFolha();toast('✅ Recado salvo para todos',2500)}
+  catch(e){$('rOk').disabled=false;alert('Não consegui salvar agora (sem internet?). Seu texto continua aqui. Tente de novo.')}}}
+async function apagarRecado(id){const nome=nomeRec()||prompt('Seu nome:');if(!nome)return;if(!confirm('Apagar este recado para todos?'))return;
+ try{localStorage.setItem('mareNome',nome);guardarRecados(await recApi('del',{id,autor:nome}));toast('Recado apagado',2000)}catch(e){alert('Não consegui apagar agora. Tente de novo.')}}
+$('novoRecado').onclick=()=>editarRecado(null);
+pintarRecados('');lerRecados();setInterval(()=>{if(!document.hidden&&$('sheet').classList.contains('hide'))lerRecados()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)lerRecados()});
 let subindo=false;
 async function subirPendentes(){if(subindo)return;if(!navigator.onLine){painelMid();return}subindo=true;let falhou=false;
  try{for(const it of Object.values(MEDIA).flat()){if(it.enviado)continue;
@@ -785,11 +820,12 @@ async function compartilhar(item){
  baixar(item)}
 function abrirCamera(id,prova){provaAlvo=prova||null;picking=true;$(id).click()}
 window.addEventListener('focus',()=>setTimeout(()=>{picking=false},600));
-$('inFoto').onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];ev.target.value='';picking=false;if(!f||!R)return;const k=R[0],sala=R[1];
- const alvo=provaAlvo||(CUR&&CUR.sheet==='atencao'&&CUR.at)||null;provaAlvo=null;
+$('inFoto').onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];ev.target.value='';picking=false;const rep=repAlvo;repAlvo=null;if(!f||(!R&&!rep))return;const k=rep?'reposicao':R[0],sala=rep?('Reposição · '+rep.label):R[1];
+ const alvo=rep?null:provaAlvo||(CUR&&CUR.sheet==='atencao'&&CUR.at)||null;provaAlvo=null;
  try{const {blob,when}=await carimbar(f,sala);const url=URL.createObjectURL(blob);
-  const item={k,tipo:'foto',blob,url,label:when.label,name:'mare-'+slug(k)+'-'+(alvo?alvo+'-':'')+when.fn+'.jpg',room:sala,prova:alvo||undefined};
+  const item={k,tipo:'foto',blob,url,label:when.label,name:'mare-'+slug(k)+'-'+(rep?'item'+rep.n+'-':'')+(alvo?alvo+'-':'')+when.fn+'.jpg',room:sala,prova:alvo||undefined};
   addMid(item);
+  if(rep){S.rep=S.rep||{};S.rep[rep.key]={id:item.id,t:rep.label};save();montarChk();return}
   if(alvo){abrirAtencao(alvo);CUR={view:'sheet',k,sheet:'atencao',at:alvo};history.replaceState(CUR,'');paintNav()}
   else pular({view:'sheet',k,sheet:'mid',mid:MEDIA[k].length-1})}
  catch(e){alert('Não deu para carimbar esta foto. Tente outra.')}};
@@ -806,18 +842,28 @@ $('inVideo').onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];ev.
 
 $('reset').onclick=()=>{if(confirm('Apagar as marcações, fotos e vídeos desta limpeza?')){Object.values(MEDIA).flat().forEach(m=>m.url&&URL.revokeObjectURL(m.url));Object.keys(MEDIA).forEach(k=>delete MEDIA[k]);BD.limpa();painelMid();S={tipo:S.tipo,h:S.h,berco:S.berco,equipe:S.equipe||'',dataLimpeza:'',done:{}};save();go({view:'home'},'replace')}};
 BD.todos().then(a=>{(a||[]).sort((x,y)=>String(x.id).localeCompare(String(y.id))).forEach(i=>{i.url=URL.createObjectURL(i.blob);(MEDIA[i.k]=MEDIA[i.k]||[]).push(i)});if(R)drawItems();painelMid();subirPendentes()});
-function montarChk(){const c=camas();
+function repFoto(key){const x=(S.rep||{})[key];if(!x)return null;return (MEDIA.reposicao||[]).find(m=>m.id===x.id)||null}
+let REPLISTA=[];
+function montarChk(){const c=camas();REPLISTA=[];
  $('ckl').innerHTML=D.chk.map(([t,ic,its],i)=>{
   its=its.filter(x=>cond(x.se)).map(x=>x.texto.split('{mantas}').join(c.m));
-  return `<div class="ckr"><h4>${i+1}. ${t}</h4>${its.map(x=>`<label><input type="checkbox">${x}</label>`).join('')}
+  return `<div class="ckr"><h4>${i+1}. ${t}</h4>${its.map((x,j)=>{const key=i+':'+x,n=REPLISTA.push({key,label:x})-1,m=repFoto(key);
+   return `<div class="rep"><label><input type="checkbox" data-n="${n}" ${m?'checked':''}>${x}</label><button type="button" class="rfoto" data-n="${n}">📸 ${m?'Trocar foto':'Foto'}</button>${m?`<img class="rth" src="${m.url}">`:''}</div>`}).join('')}
   <div class="conf">Confirmado: <label><input type="radio" name="c${i}" value="sim">Sim</label><label><input type="radio" name="c${i}" value="faltou">Faltou:</label><input type="text" id="f${i}" placeholder="o que faltou"></div></div>`}).join('');
+ const pedir=n=>{const it=REPLISTA[n];repAlvo={key:it.key,label:it.label,n};abrirCamera('inFoto')};
+ document.querySelectorAll('#ckl .rep input[type=checkbox]').forEach(e=>e.onchange=()=>{const n=+e.dataset.n,it=REPLISTA[n];
+  if(e.checked){if(!repFoto(it.key)){e.checked=false;toast('📸 Tire a foto deste item para marcar como feito',3000);pedir(n)}}
+  else{if(S.rep)delete S.rep[it.key];save();montarChk()}});
+ document.querySelectorAll('#ckl .rfoto').forEach(e=>e.onclick=()=>pedir(+e.dataset.n));
  $('fin').checked=false;$('concluir').disabled=true;$('resumo').classList.add('hide')}
+function repFaltando(){const f=[];REPLISTA.forEach(it=>{const i=+it.key.split(':')[0];const r=document.querySelector(`input[name=c${i}]:checked`);if(r&&r.value==='faltou')return;if(!repFoto(it.key))f.push(it.label)});return f}
 function midResumo(){const L=[];D.rooms.forEach(r=>{const mid=MEDIA[r[0]]||[];if(!mid.length)return;const fs=mid.filter(x=>x.tipo==='foto'),vs=mid.filter(x=>x.tipo==='video');
   let s='• '+r[1]+': ';const p=[];if(fs.length)p.push(fs.length+' foto'+(fs.length>1?'s':'')+' ('+fs.map(x=>x.label+(x.prova?' · prova '+x.prova:'')).join(', ')+')');if(vs.length)p.push(vs.length+' vídeo'+(vs.length>1?'s':'')+' ('+vs.map(x=>x.label).join(', ')+')');L.push(s+p.join('; '));});
- return L.length?L.join('\n'):'• nenhum registro nesta limpeza'}
+ const rp=(MEDIA.reposicao||[]).length;if(rp)L.push('• Reposição: '+rp+' foto(s) dos itens do checklist');return L.length?L.join('\n'):'• nenhum registro nesta limpeza'}
 $('fin').onchange=()=>$('concluir').disabled=!$('fin').checked;
 $('toChk').onclick=()=>pular({view:'chk'});
-$('concluir').onclick=()=>{const L=D.chk.map(([t],i)=>{const r=document.querySelector(`input[name=c${i}]:checked`);return '• '+t+': '+(r?(r.value==='sim'?'ok':'faltou '+($('f'+i).value||'(não informado)')):'sem confirmação')});
+$('concluir').onclick=()=>{const falta=repFaltando();if(falta.length){alert('Faltam fotos no checklist de reposição ('+falta.length+'). Tire a foto de cada item, ou marque "Faltou" no bloco que estiver faltando.\n\nPrimeiro: '+falta[0]);return}
+ const L=D.chk.map(([t],i)=>{const r=document.querySelector(`input[name=c${i}]:checked`);return '• '+t+': '+(r?(r.value==='sim'?'ok':'faltou '+($('f'+i).value||'(não informado)')):'sem confirmação')});
  const pr=D.rooms.map(r=>{const[d,t]=stat(r);return '• '+r[1]+': '+d+' de '+t}).join('\n');
  const ber=BERCO()?'SIM. '+D.obs.berco.replace(/<[^>]+>/g,'')+' Item no quarto de solteiro e no checklist: Berço montado e roupa do berço':'não';
  $('rtx').textContent=`Limpeza do Maré\nData: ${$('mData').value||'(sem data)'}\nResponsável: ${$('mResp').value||'(sem nome)'}\nTipo: ${tipoNome()} · ${S.h} hóspede(s)\nEquipe: ${($('mEquipe')&&$('mEquipe').value)||S.equipe||'(não informada)'}\nBerço: ${ber}\nCômodos:\n${pr}\nReposição:\n${L.join('\n')}\nConferência final essencial do padrão do Maré: feita\nFotos e vídeos (data e hora locais):\n${midResumo()}`;
