@@ -17,7 +17,10 @@ if (!in_array($mime, $permitidos[$ext], true)) fim(415, false, 'conteudo');
 $dir = __DIR__ . '/uploads/' . date('Y-m-d');
 if (!is_dir($dir) && !mkdir($dir, 0755, true)) fim(500, false, 'pasta');
 $base = preg_replace('/[^a-z0-9\-]/i', '', pathinfo($f['name'], PATHINFO_FILENAME));
-$nome = ($base !== '' ? $base : 'arquivo') . '-' . bin2hex(random_bytes(3)) . '.' . $ext;
+$id = (string)($_POST['id'] ?? '');
+$suf = $id !== '' ? substr(md5($id), 0, 8) : bin2hex(random_bytes(4));
+$nome = ($base !== '' ? $base : 'arquivo') . '-' . $suf . '.' . $ext;
+if (file_exists("$dir/$nome")) fim(200, true, $nome); // reenvio do mesmo arquivo: não duplica
 if (!move_uploaded_file($f['tmp_name'], "$dir/$nome")) fim(500, false, 'salvar');
 $linha = [date('c'), $nome, $_POST['comodo'] ?? '', $_POST['quando'] ?? '', $_POST['equipe'] ?? ''];
 @file_put_contents(__DIR__ . '/uploads/registro.csv', implode(';', array_map(fn($x) => str_replace([';', "\n", "\r"], ' ', $x), $linha)) . "\n", FILE_APPEND | LOCK_EX);
