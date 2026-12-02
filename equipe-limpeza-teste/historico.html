@@ -46,5 +46,6 @@ function ligar(){
  document.querySelectorAll('button.dl').forEach(b=>b.onclick=async()=>{if(!confirm('Excluir esta limpeza INTEIRA (fotos, vídeos e checklist) para sempre? Não dá para desfazer.'))return;try{await apagar(b.dataset.id,'');SES=await carregar(SENHA);SEL=null;desenhar()}catch(e){alert('Não consegui excluir agora.')}})}
 $('ant').onclick=()=>{M.setMonth(M.getMonth()-1);desenhar()};$('prox').onclick=()=>{M.setMonth(M.getMonth()+1);desenhar()};
 $('ent').onclick=()=>entrar($('sn').value);$('sn').onkeydown=e=>{if(e.key==='Enter')entrar($('sn').value)};
-if(SENHA)entrar(SENHA);
+const PD=new URLSearchParams(location.search).get('d');if(PD&&/^\d{4}-\d{2}-\d{2}$/.test(PD)){const[y,m]=PD.split('-');M=new Date(+y,+m-1,1);}
+if(SENHA)entrar(SENHA).then(()=>{if(PD&&/^\d{4}-\d{2}-\d{2}$/.test(PD)){SEL=PD;desenhar()}});
 </script></body></html>
