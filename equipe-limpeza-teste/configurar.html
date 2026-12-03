@@ -15,6 +15,7 @@ input{width:100%;padding:13px;font-size:17px;border-radius:12px;border:2px solid
 <div class="b">Vai berço?</div><div class="g" id="gb"><button data-v="nao">Não</button><button data-v="sim">Sim</button></div>
 <div class="b">Tipo de limpeza</div><div class="g" id="gt"><button data-v="padrao">Padrão</button><button data-v="detalhada">Detalhada</button></div>
 <div class="nota" id="nota"></div>
+<div class="b">Nome da equipe de limpeza</div><input id="equipe" placeholder="Ex.: Equipe da Maria" maxlength="60">
 <div class="b">Data da limpeza (opcional)</div><input id="data" placeholder="Ex.: 06/12" maxlength="20">
 <div class="b">Sua senha</div><input id="senha" type="password" autocomplete="current-password" placeholder="Senha da configuração">
 <button class="go" id="salvar">Salvar para a equipe</button><div id="msg"></div>
@@ -27,8 +28,8 @@ function pinta(){[['gh','h'],['gp','pet'],['gb','berco'],['gt','tipo']].forEach(
  $('#nota').textContent=pet?'🐾 Com pet, a limpeza vai para a Detalhada automaticamente.':''}
 [['gh','h'],['gp','pet'],['gb','berco'],['gt','tipo']].forEach(([id,k])=>document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{E[k]=b.dataset.v;pinta()}));
 function msg(t,ok){const m=$('#msg');m.textContent=t;m.className=ok?'ok':'er';m.style.display='block'}
-fetch('limpeza.php?a=ler&token='+KEY+'&t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const c=j.cfg;if(j.ok&&c.definida){E.h=String(c.hospedes);E.pet=c.pet?'sim':'nao';E.berco=c.berco?'sim':'nao';E.tipo=c.tipo;$('#data').value=c.data||'';$('#ult').textContent='Última configuração salva em '+c.atualizado}pinta()}).catch(()=>pinta());
-$('#salvar').onclick=async()=>{const fd=new FormData();fd.append('token',KEY);fd.append('senha',$('#senha').value);fd.append('hospedes',E.h);fd.append('pet',E.pet);fd.append('berco',E.berco);fd.append('tipo',E.tipo);fd.append('data',$('#data').value);
+fetch('limpeza.php?a=ler&token='+KEY+'&t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const c=j.cfg;if(j.ok&&c.definida){E.h=String(c.hospedes);E.pet=c.pet?'sim':'nao';E.berco=c.berco?'sim':'nao';E.tipo=c.tipo;$('#data').value=c.data||'';$('#equipe').value=c.equipe||'';$('#ult').textContent='Última configuração salva em '+c.atualizado}pinta()}).catch(()=>pinta());
+$('#salvar').onclick=async()=>{const fd=new FormData();fd.append('token',KEY);fd.append('senha',$('#senha').value);fd.append('hospedes',E.h);fd.append('pet',E.pet);fd.append('berco',E.berco);fd.append('tipo',E.tipo);fd.append('data',$('#data').value);fd.append('equipe',$('#equipe').value);
  $('#salvar').disabled=true;try{const r=await fetch('limpeza.php',{method:'POST',body:fd});const j=await r.json().catch(()=>({}));
   if(r.ok&&j.ok){msg('✅ Salvo! A equipe já vê assim no app.',true);$('#ult').textContent='Última configuração salva em '+j.cfg.atualizado}
   else msg(j.msg==='senha'?'Senha incorreta.':'Não consegui salvar. Tente de novo.',false)}catch(e){msg('Sem internet. Tente de novo.',false)}$('#salvar').disabled=false};

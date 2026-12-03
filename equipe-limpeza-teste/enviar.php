@@ -29,5 +29,5 @@ $ses = preg_replace('/[^A-Za-z0-9]/', '', (string)($_POST['sessao'] ?? ''));
 $hd = __DIR__ . '/historico';
 if (!is_dir($hd)) @mkdir($hd, 0755, true);
 $ind = $hd . '/m-' . ($ses !== '' ? substr($ses, 0, 24) : 'sem-' . date('Y-m-d')) . '.jsonl';
-@file_put_contents($ind, json_encode(['d' => date('Y-m-d'), 'n' => $nome, 'c' => (string)($_POST['comodo'] ?? ''), 'q' => (string)($_POST['quando'] ?? ''), 'e' => (string)($_POST['equipe'] ?? ''), 'h' => date('c')], JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND | LOCK_EX);
+@file_put_contents($ind, json_encode(['d' => date('Y-m-d'), 'n' => $nome, 'c' => (string)($_POST['comodo'] ?? ''), 'q' => (string)($_POST['quando'] ?? ''), 'e' => (string)($_POST['equipe'] ?? ''), 's' => mb_substr((string)($_POST['secao'] ?? ''), 0, 20), 'i' => mb_substr((string)($_POST['item'] ?? ''), 0, 120), 'h' => date('c')], JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND | LOCK_EX);
 fim(200, true, $nome);

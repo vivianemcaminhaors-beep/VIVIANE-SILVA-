@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $berco = ($_POST['berco'] ?? '') === 'sim';
   $tipo = ($_POST['tipo'] ?? '') === 'detalhada' ? 'detalhada' : 'padrao';
   if ($pet) $tipo = 'detalhada';
-  $cfg = ['definida' => true, 'hospedes' => $h, 'pet' => $pet, 'berco' => $berco, 'tipo' => $tipo, 'data' => trim(mb_substr((string)($_POST['data'] ?? ''), 0, 20)), 'atualizado' => date('d/m/Y H:i')];
+  $cfg = ['definida' => true, 'hospedes' => $h, 'pet' => $pet, 'berco' => $berco, 'tipo' => $tipo, 'data' => trim(mb_substr((string)($_POST['data'] ?? ''), 0, 20)), 'equipe' => trim(mb_substr((string)($_POST['equipe'] ?? ''), 0, 60)), 'atualizado' => date('d/m/Y H:i')];
   if (file_put_contents($arq, json_encode($cfg, JSON_UNESCAPED_UNICODE), LOCK_EX) === false) fim(500, ['ok' => false, 'msg' => 'salvar']);
   fim(200, ['ok' => true, 'cfg' => $cfg]);
 }
