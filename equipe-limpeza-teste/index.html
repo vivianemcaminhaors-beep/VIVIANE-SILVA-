@@ -33,7 +33,7 @@ h1{font-family:Georgia,"Bodoni Moda",serif;font-style:italic;color:var(--teal);f
 .rc .nm{padding:8px 10px 2px;font-weight:800;color:var(--teal);font-size:15px}
 .rc .st{padding:0 10px 9px;font-size:12.5px;color:#6E8589}
 .rc .bar{height:5px;background:#EEE5D2}.rc .bar i{display:block;height:100%;background:var(--ok)}
-.rc.done{border-color:#8CC7A6}.rc .ck{position:absolute;top:8px;right:8px;background:var(--ok);color:#fff;border-radius:20px;padding:3px 9px;font-size:12px;font-weight:800;display:none}.rc.done .ck{display:block}
+.rc.done{border-color:#8CC7A6}.rc .ck{position:absolute;top:8px;right:8px;background:var(--ok);color:#fff;border-radius:20px;padding:3px 9px;font-size:12px;font-weight:800;display:none}.rc.done .ckl{display:block}
 .fix{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--paper);border-top:3px solid var(--gold);padding:8px 12px 10px}
 .fix .in{max-width:560px;margin:0 auto}
 .fix button{width:100%;border:0;border-radius:12px;background:var(--gold);color:var(--teal);font-weight:900;font-size:16.5px;padding:13px;position:relative;z-index:1}
@@ -217,6 +217,10 @@ pre{white-space:pre-wrap;background:#fff;border-radius:12px;padding:10px;border:
 .rec{background:#fff;border:1.5px solid #CFC2A2;border-radius:12px;padding:10px;margin:8px 0}.rec .rt{font-size:16px;line-height:1.35;word-break:break-word}.rec .rm{font-size:12px;color:#5b6b6f;margin-top:6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.rec .rm button{background:none;border:0;font-size:13px;padding:4px 6px;color:#0E4955}
 .lousa{background:#FFF8E1;border:2px solid #BD9A56;border-radius:14px;padding:12px;margin:12px 0}.lousa h3{margin:0 0 6px;color:#0E4955}
 .etapas{display:flex;gap:6px;margin:0 0 10px;position:sticky;top:0;z-index:5;background:var(--cream,#FAF6EA);padding:6px 0}.etapas button{flex:1;padding:10px 4px;border-radius:12px;border:1.5px solid #0E4955;background:#fff;color:#0E4955;font-weight:700;font-size:13px}.etapas button.on{background:#0E4955;color:#fff}.entrega{background:#FFF3CC;border:2px solid #BD9A56;border-radius:14px;padding:12px;margin-bottom:10px;font-size:15px}.it2{background:#fff;border:1.5px solid #e6dcc0;border-radius:14px;padding:10px}.it2.okk{background:#E6F2EA;border-color:#2e8b57}.it2 label{display:flex;gap:10px;align-items:flex-start}.it2 input[type=checkbox]{width:22px;height:22px;margin-top:3px}.rep{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}.rep label{flex:1;min-width:150px}.rep .rfoto{border:1.5px solid #0E4955;background:#fff;color:#0E4955;border-radius:10px;padding:8px 10px;font-size:14px}.rep .rth{width:52px;height:52px;object-fit:cover;border-radius:8px}
+.ckl{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #e6e1d6;font-size:16px;cursor:pointer}.ckl input{display:none}.ckl i{width:28px;height:28px;border:2px solid var(--teal,#0b3a53);border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center}.ckl.ok i{background:#1b8a4a;border-color:#1b8a4a}.ckl.ok i:after{content:"✓";color:#fff;font-weight:700}.ckl.ok span{color:#777;text-decoration:line-through}
+.box2{background:#fff;border-radius:12px;padding:12px;margin:10px 0}.box2 h3{margin:0 0 6px;font-size:16px}.box2 .sub{margin:12px 0 0;color:var(--teal,#0b3a53)}
+.dtl{display:flex;gap:10px;align-items:center;margin:0 0 10px}.dtl img{width:110px;height:84px;object-fit:cover;border-radius:10px;flex:none;border:3px solid #1b8a4a}.dtl.nao img{border-color:#c0392b}.dtl b{display:block;font-size:15px}.dtl span{display:block;font-size:14px;color:#333}.dtl small{font-size:13px;color:#555}
+.como{background:#fff;border-radius:12px;padding:10px 12px;margin:10px 0}.como summary{font-weight:700;cursor:pointer}.btn.sec{background:#fff;color:var(--teal,#0b3a53);border:2px solid var(--teal,#0b3a53)}.btn.ok2{background:#1b8a4a}
 </style></head><body><div class="wrap">
 <nav class="goto" id="goto" aria-label="Ir para qualquer parte"></nav>
 <header><img alt="Maré" id="logoMare" src="logo-mare.png"></header>
@@ -247,7 +251,7 @@ pre{white-space:pre-wrap;background:#fff;border-radius:12px;padding:10px;border:
 <div class="top"><button type="button" class="back" id="backRoom">← Voltar</button><h2 id="rn"></h2><span class="cnt" id="rc"></span></div>
 <div class="obsx" data-obsx="full" role="note"></div>
 <div class="hero" id="hero"></div>
-<div class="hint">Siga as etapas na ordem: 1 como entregar, 2 checklist com foto de cada item e, na limpeza detalhada, 3 o checklist da detalhada.</div>
+<div class="hint">Deixe o cômodo igual à foto, marque cada item e tire 1 foto no final.</div>
 <div class="grid" id="items"></div>
 <div class="obsx fimroom" data-obsx="full" role="note"></div>
 </section>
@@ -324,9 +328,8 @@ function entradas(r,sec){const out=[];
 function itemFoto(k,id){const l=(MEDIA[k]||[]).filter(m=>m.it===id&&m.tipo==='foto');return l.length?l[l.length-1]:null}
 function itemFeito(k,id){return !!(S.done[id]&&itemFoto(k,id))}
 function atDoCom(k,quando){return pontosDo(k,quando)}
-function stat(r){const k=r[0];let t=1,d=S.done[k+':montagem']?1:0;
- const ats=atDoCom(k,'sempre').concat(DET()?atDoCom(k,'detalhada'):[]);ats.forEach(p=>{t++;if(S.done[k+':at-'+p.id]&&temProva(k,p.id))d++});
- entradas(r,'padrao').concat(DET()?entradas(r,'det'):[]).forEach(e=>{t++;if(itemFeito(k,e.key))d++});
+function stat(r){const k=r[0];let t=1,d=((MEDIA[k]||[]).some(m=>m.tipo==='foto'&&!m.prova))?1:0;
+ entradas(r,'padrao').concat(DET()?entradas(r,'det'):[]).forEach(e=>{t++;if(S.done[e.key])d++});
  return[d,t]}
 function pad(n){return String(n).padStart(2,'0')}
 function agora(){const d=new Date();return{label:pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes()),fn:d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())}}
@@ -655,41 +658,27 @@ function blocoAtencao(k){
   ${sempre.length?`<h4>Toda limpeza</h4>${sempre.map(p=>cardAt(k,p,true)).join('')}`:''}
   ${esp.length?`<h4>Só na detalhada</h4>${ESP()?'':'<p class="aviso-esp">Estes itens entram só quando a limpeza for detalhada. Se for o caso, troque o tipo no início.</p>'}${esp.map(p=>cardAt(k,p,ESP())).join('')}`:''}
  </div>`}
-function cardItem(k,e,sec,n){const m=itemFoto(k,e.key),ok=itemFeito(k,e.key);
- return `<div class="rep it2 ${ok?'okk':''}"><label><input type="checkbox" data-n="${n}" data-sec="${sec}" ${ok?'checked':''}><span><b>${e.ic} ${e.t}</b>${e.obs?' <span class="badge">OBS</span>':''}<br><span class="tx">${e.x}</span></span></label><button type="button" class="rfoto" data-n="${n}" data-sec="${sec}">📸 ${m?'Trocar foto':'Foto'}</button>${m?`<img class="rth" src="${m.url}">`:''}</div>`}
-function passo1(k){const L=padraoItens(k),P=D.padrao[k],extras=(D.padraoMais&&D.padraoMais[k])||[];
- const ex=extras.length?`<div class="pad-fotos">`+extras.map(x=>`<div class="bloco"><h4>${x.titulo}</h4><div class="foto-pad"><img class="ph" src="${x.src}" alt="${x.titulo}"></div><span class="deve">${x.cap||'Deve ficar assim'}</span></div>`).join('')+`</div>`:'';
- const done=!!S.done[k+':montagem'];
- return `<div class="entrega"><b>📸 É assim que este cômodo deve ser entregue.</b><br>As fotos acima mostram como ele fica pronto para o hóspede. Deixe igual.</div>${ex}
- <div class="ml">${L.map(x=>`<div class="${x[2]?'hl':''}"><i class="e">${x[0]}</i>${x[1]}</div>`).join('')}</div>
- <button class="btn" id="proxE" style="width:100%;margin-top:10px">${done?'✓ Já conferi. Ir para o checklist →':'Entendi como deve ficar. Ir para o checklist →'}</button>`}
-function blocoAt(k,quando){const L=atDoCom(k,quando);if(!L.length)return '';return `<div class="at-sec"><h3>⚠️ Pontos de atenção</h3>${L.map(p=>cardAt(k,p,true)).join('')}</div>`}
+function ckItem(e,n,sec,ok){return `<label class="ckl ${ok?'ok':''}"><input type="checkbox" data-n="${n}" data-sec="${sec}" ${ok?'checked':''}><i></i><span>${e.ic} ${e.t}${e.obs?' <span class="badge">OBS</span>':''}</span></label>`}
+function cardDet(p){const est=estiloAt(p),rot=rotuloAt(p);return `<div class="dtl ${est}"><img src="${p.exemplo}" alt=""><div><b>${rot}</b><span>${p.ic} ${p.titulo}</span></div></div>`}
 function drawItems(){if(!R)return;const k=R[0];const[d,t]=stat(R);$('rc').textContent=d+'/'+t;
  const mid=MEDIA[k]||[];
- const thumbs=mid.length?`<div class="thumbs">${mid.filter(m=>!m.it&&!m.prova).map((m,i)=>`<button class="tm" data-mid="${mid.indexOf(m)}">${m.tipo==='foto'?`<img src="${m.url}">`:`<video src="${m.url}" muted></video>`}<span>${m.tipo==='foto'?'📸':'🎥'} ${m.label} ${m.enviado?'✅':'⏳'}</span></button>`).join('')}</div>`:'';
- const nF=mid.filter(x=>x.tipo==='foto'&&!x.it).length,nV=mid.filter(x=>x.tipo==='video').length;
- const media=`<h4 style="margin:14px 0 6px;color:var(--teal)">Foto ou vídeo extra (opcional)</h4><button class="it foto" data-foto="1"><span class="ic">📸</span><span><span class="tt">Foto com data e hora</span><br><span class="tx">${nF?nF+' foto(s) extra(s)':'Para mostrar algo a mais. Logo, data e hora ficam na imagem'}</span></span></button>
-<button class="it vid" data-video="1"><span class="ic">🎥</span><span><span class="tt">Vídeo curto (até 10 s)</span><br><span class="tx">${nV?nV+' vídeo(s)':'Até 10 segundos. Marca, data e hora gravadas no vídeo'}</span></span></button>`+thumbs;
- const tabs=`<div class="etapas"><button data-e="1" class="${ETAPA===1?'on':''}">1 · Como entregar</button><button data-e="2" class="${ETAPA===2?'on':''}">2 · Limpeza padrão</button>${DET()?`<button data-e="3" class="${ETAPA===3?'on':''}">3 · Detalhada</button>`:''}</div>`;
- if(ETAPA===3&&!DET())ETAPA=2;
- $('hero').classList.toggle('hide',ETAPA!==1);
- let corpo='';
- if(ETAPA===1)corpo=passo1(k);
- else{const sec=ETAPA===2?'padrao':'det';const L=entradas(R,sec);
-  corpo=`<div class="hint">${ETAPA===2?'Checklist da limpeza padrão.':'Checklist da limpeza detalhada.'} Em cada item, tire a <b>foto</b>. Ela já marca o item como feito.</div>`+blocoAt(k,ETAPA===2?'sempre':'detalhada')+L.map((e,n)=>cardItem(k,e,sec,n)).join('')+media
-   +`<button class="btn" id="proxE" style="width:100%;margin-top:12px">${ETAPA===2&&DET()?'Ir para o checklist da detalhada →':'Concluir este cômodo ✓'}</button>`}
- $('items').innerHTML='<div style="grid-column:1/-1;min-width:0">'+tabs+corpo+'</div>';
- document.querySelectorAll('.etapas button').forEach(b=>b.onclick=()=>{ETAPA=+b.dataset.e;drawItems();window.scrollTo(0,0)});
- const px=$('proxE');if(px)px.onclick=()=>{if(ETAPA===1){S.done[k+':montagem']=true;save();ETAPA=2;drawItems();paintNav();window.scrollTo(0,0)}else if(ETAPA===2&&DET()){ETAPA=3;drawItems();window.scrollTo(0,0)}else{const[dd,tt]=stat(R);if(dd<tt&&!confirm('Ainda faltam itens neste cômodo ('+(tt-dd)+'). Voltar mesmo assim?'))return;pular({view:'home'})}};
- const pedirItem=(n,sec)=>{const e=entradas(R,sec)[n];if(!e)return;itemAlvo={k,key:e.key,t:e.t,n,sec};abrirCamera('inFoto')};
- document.querySelectorAll('.it2 input[type=checkbox]').forEach(e=>e.onchange=()=>{const n=+e.dataset.n,sec=e.dataset.sec,en=entradas(R,sec)[n];if(!en)return;
-  if(e.checked){if(!itemFoto(k,en.key)){e.checked=false;toast('📸 Tire a foto deste item para marcar como feito',3000);pedirItem(n,sec)}else{S.done[en.key]=true;save();drawItems();paintNav()}}
-  else{delete S.done[en.key];save();drawItems();paintNav()}});
- document.querySelectorAll('.it2 .rfoto').forEach(e=>e.onclick=()=>pedirItem(+e.dataset.n,e.dataset.sec));
- document.querySelectorAll('.it').forEach(e=>e.onclick=()=>{
-  if(e.dataset.at){pular({view:'sheet',k,sheet:'atencao',at:e.dataset.at});return}
-  if(e.dataset.foto){abrirCamera('inFoto');return}
-  if(e.dataset.video){abrirCamera('inVideo');return}});
+ const thumbs=mid.length?`<div class="thumbs">${mid.map((m,i)=>m.prova?'':`<button class="tm" data-mid="${i}">${m.tipo==='foto'?`<img src="${m.url}">`:`<video src="${m.url}" muted></video>`}<span>${m.tipo==='foto'?'📸':'🎥'} ${m.label} ${m.enviado?'✅':'⏳'}</span></button>`).join('')}</div>`:'';
+ const nF=mid.filter(x=>x.tipo==='foto'&&!x.prova).length,nV=mid.filter(x=>x.tipo==='video').length;
+ const extras=(D.padraoMais&&D.padraoMais[k])||[];
+ const ats=pontosDo(k,'sempre').concat(ESP()?pontosDo(k,'detalhada'):[]);
+ const det=(ats.length||extras.length)?`<div class="box2"><h3>👀 Não esqueça destes detalhes</h3>${ats.map(cardDet).join('')}${extras.filter(x=>!ats.some(p=>p.exemplo===x.src)).map(x=>`<div class="dtl ok"><img src="${x.src}" alt=""><div><b>✅ ${x.cap||'Deve ficar assim'}</b><span>${x.titulo}</span></div></div>`).join('')}</div>`:'';
+ const sec1=entradas(R,'padrao'),sec2=DET()?entradas(R,'det'):[];
+ const L=padraoItens(k);
+ const como=L.length?`<details class="como"><summary>Ver como arrumar (passo a passo)</summary><div class="ml">${L.map(x=>`<div class="${x[2]?'hl':''}"><i class="e">${x[0]}</i>${x[1]}</div>`).join('')}</div></details>`:'';
+ const lista=`<div class="box2"><h3>Confira antes de sair</h3>${sec1.map((e,n)=>ckItem(e,n,'padrao',!!S.done[e.key])).join('')}${sec2.length?`<h4 class="sub">Só na detalhada</h4>`+sec2.map((e,n)=>ckItem(e,n,'det',!!S.done[e.key])).join(''):''}</div>`;
+ const foto=`<button class="btn" data-foto="1" style="width:100%">📸 ${nF?'Tirar outra foto':'Tirar foto do cômodo pronto'} ${nF?'('+nF+')':''}</button>
+<button class="btn sec" data-video="1" style="width:100%;margin-top:8px">🎥 Vídeo curto (até 10 s) ${nV?'('+nV+')':'· opcional'}</button>`+thumbs;
+ $('hero').classList.remove('hide');
+ $('items').innerHTML='<div style="grid-column:1/-1;min-width:0"><div class="entrega"><b>✅ É ASSIM que este cômodo deve ser entregue.</b><br>Deixe igual à foto.</div>'+lista+det+como+'<div class="box2">'+foto+'</div><button class="btn ok2" id="fim" style="width:100%;margin-top:12px">✔ Terminei este cômodo</button></div>';
+ document.querySelectorAll('.ckl input').forEach(e=>e.onchange=()=>{const en=entradas(R,e.dataset.sec)[+e.dataset.n];if(!en)return;if(e.checked)S.done[en.key]=true;else delete S.done[en.key];save();drawItems();paintNav()});
+ $('fim').onclick=()=>{const[dd,tt]=stat(R);if(dd<tt&&!confirm('Ainda faltam '+(tt-dd)+' item(ns) neste cômodo. Terminar mesmo assim?'))return;S.done[k+':montagem']=true;save();paintNav();pular({view:'home'})};
+ document.querySelectorAll('[data-foto]').forEach(e=>e.onclick=()=>abrirCamera('inFoto'));
+ document.querySelectorAll('[data-video]').forEach(e=>e.onclick=()=>abrirCamera('inVideo'));
  document.querySelectorAll('.tm').forEach(e=>e.onclick=()=>pular({view:'sheet',k,sheet:'mid',mid:+e.dataset.mid}))}
 
 function abrirPadrao(foco){const k=R[0],L=padraoItens(k),kk=k+':montagem',P=D.padrao[k],fonte=D.fontes[k]||'';
