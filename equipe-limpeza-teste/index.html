@@ -28,7 +28,7 @@ h1{color:var(--teal);font-size:22px;font-weight:700;margin:6px 2px 12px}
 .prog{display:flex;justify-content:space-between;align-items:center;margin:12px 2px 8px;font-weight:600;color:var(--teal);font-size:15px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .rc{position:relative;border-radius:16px;overflow:hidden;background:#fff;border:1px solid var(--line);cursor:pointer;text-align:left;padding:0}
-.rc .ph{height:118px;background:linear-gradient(135deg,#0E4955,#2C6B73);display:flex;align-items:center;justify-content:center;font-size:44px;color:#fff}
+.rc .ph{height:92px;background:linear-gradient(135deg,#0E4955,#2C6B73);display:flex;align-items:center;justify-content:center;font-size:44px;color:#fff}
 .rc .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .rc .nm{padding:8px 10px 2px;font-weight:600;color:var(--teal);font-size:15px}
 .rc .st{padding:0 10px 9px;font-size:12.5px;color:#6E8589}
@@ -226,6 +226,8 @@ pre{white-space:pre-wrap;background:#fff;border-radius:12px;padding:10px;border:
 <section id="home">
 <h1>App de limpeza do Maré</h1>
 <div class="obsx" data-obsx="full" role="note"></div>
+<div class="prog"><span>Toque na foto do cômodo</span><span id="gp"></span></div>
+<div class="grid" id="rooms"></div>
 <div class="lousa"><h3>📌 Lousa de recados</h3><div id="lousaSt" style="font-size:12px;color:#5b6b6f"></div><div id="lousaLista"></div><button class="btn gold" id="novoRecado" style="width:100%;margin-top:6px">➕ Novo recado</button><div style="font-size:12px;color:#5b6b6f;margin-top:6px">Todos podem escrever, editar e apagar. Fica salvo para todo mundo ver.</div></div>
 <div class="lousa" id="sessaoBox" style="background:#fff"></div>
 <div class="cfg">
@@ -237,8 +239,6 @@ pre{white-space:pre-wrap;background:#fff;border-radius:12px;padding:10px;border:
  <div class="seg ctl"><b>🍼 Berço</b><button data-berco="nao">Não</button><button data-berco="sim">Sim</button></div>
  <div class="sum" id="sum"></div>
 </div>
-<div class="prog"><span>Cômodos</span><span id="gp"></span></div>
-<div class="grid" id="rooms"></div>
 <button class="btn" id="abrirLista" style="margin-top:14px;width:100%">📂 Minhas fotos e vídeos</button>
 <div id="stGeral" style="text-align:center;font-size:14px;margin-top:6px"></div>
 <button class="btn ghost" id="reset" style="margin-top:14px">Começar nova limpeza</button>
