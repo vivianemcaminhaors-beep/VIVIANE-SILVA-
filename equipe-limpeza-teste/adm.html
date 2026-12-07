@@ -8,8 +8,10 @@ a.b{display:block;text-decoration:none;background:var(--teal);color:#fff;border-
 a.v{display:block;text-align:center;color:var(--teal);margin-top:22px;font-weight:700}.er{color:#a02020;margin-top:8px}.hide{display:none}
 </style></head><body>
 <h1>Área da administradora</h1><p>Só você entra aqui.</p>
-<div id="login"><input id="sn" type="password" placeholder="Sua senha da configuração" autocomplete="current-password"><button class="btn" id="ent">Entrar</button><div class="er" id="er"></div></div>
+<div id="login"><input id="sn" type="password" placeholder="Sua senha da configuração" autocomplete="current-password"><button class="btn" id="ent">Entrar</button><div class="er" id="er"></div><a href="#" id="esq" style="display:block;text-align:center;margin-top:14px;color:var(--teal)">Esqueci a senha</a><div id="esqm" style="margin-top:8px;color:#2E7D5B"></div></div>
+<div id="novo" class="hide"><h2>Criar nova senha</h2><input id="n1" type="password" placeholder="Nova senha (mínimo 8 caracteres)" autocomplete="new-password"><button class="btn" id="gn">Salvar nova senha</button><div class="er" id="ern"></div></div>
 <div id="app" class="hide">
+<a class="b" href="./#lousa"><b>💬 Mandar mensagem no painel</b><span>A equipe e você veem o mesmo recado.</span></a>
 <a class="b" href="configurar.html"><b>⚙️ Configurar a limpeza</b><span>Hóspedes, pet, berço, tipo e data. A equipe vê já pronto.</span></a>
 <a class="b" href="historico.html"><b>📅 Calendário de fotos e vídeos</b><span>Veja mês a mês, abra fotos, vídeos e checklist.</span></a>
 <h2>📅 Calendário das limpezas</h2><div class="nav"><button id="ant">‹</button><b id="mes"></b><button id="prox">›</button></div><div class="cal" id="cal"></div><p style="margin:8px 0 0;font-size:13px">Verde: limpeza concluída · Dourado: em andamento. Toque no dia para abrir.</p>
@@ -34,5 +36,10 @@ async function entrar(sn){$('er').textContent='';try{const fd=new FormData();fd.
   const tags=[d.tipo?(d.tipo==='detalhada'?'Detalhada':'Padrão'):'',d.h?d.h+' hóspede(s)':'',d.pet?'com pet':'',d.berco?'com berço':''].filter(Boolean).join(' · ');
   return `<a class="li${s.fim?'':' a'}" href="historico.html?d=${dk(ini)}"><b>${s.fim?'✅':'🧹'} ${ini.toLocaleDateString('pt-BR')} · ${hm(s.inicio)}${s.fim?' às '+hm(s.fim):' (em andamento)'}</b><small>Equipe: ${esc(s.equipe||d.equipe||'não informada')} · ${esc(tags)}</small><small>${n} foto(s)/vídeo(s)</small></a>`}).join(''):'<p>Ainda não há limpezas no histórico. A primeira aparece depois que a equipe tocar em "Iniciar limpeza".</p>'}
  catch(e){sessionStorage.removeItem('mareSenhaH');$('er').textContent=e.message==='senha'?'Senha incorreta.':'Não consegui abrir agora. Tente de novo.'}}
-$('ent').onclick=()=>entrar($('sn').value);$('sn').onkeydown=e=>{if(e.key==='Enter')entrar($('sn').value)};if(SENHA)entrar(SENHA);
+$('ent').onclick=()=>entrar($('sn').value);$('sn').onkeydown=e=>{if(e.key==='Enter')entrar($('sn').value)};if(SENHA&&!RT)entrar(SENHA);
+
+$('esq').onclick=async e=>{e.preventDefault();$('esqm').textContent='Enviando...';try{const fd=new FormData();fd.append('a','pedir');await fetch('recuperar.php',{method:'POST',body:fd});$('esqm').textContent='Se este site tem um e-mail cadastrado, o link chegou lá. Vale 30 minutos. Olhe também o spam.'}catch(x){$('esqm').textContent='Sem internet. Tente de novo.'}};
+const RT=new URLSearchParams(location.search).get('reset');
+if(RT){$('login').classList.add('hide');$('novo').classList.remove('hide');$('gn').onclick=async()=>{$('ern').textContent='';const fd=new FormData();fd.append('a','trocar');fd.append('tok',RT);fd.append('nova',$('n1').value);try{const r=await fetch('recuperar.php',{method:'POST',body:fd});const j=await r.json().catch(()=>({}));
+ if(j.ok){history.replaceState(null,'','adm.html');$('novo').classList.add('hide');$('login').classList.remove('hide');$('er').style.color='#2E7D5B';$('er').textContent='Senha nova salva. Agora entre.'}else $('ern').textContent=j.msg==='curta'?'Use pelo menos 8 caracteres.':'Link vencido ou já usado. Peça outro em "Esqueci a senha".'}catch(x){$('ern').textContent='Sem internet. Tente de novo.'}}}
 </script></body></html>

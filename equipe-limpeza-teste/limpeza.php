@@ -5,6 +5,7 @@ header('Cache-Control: no-store');
 date_default_timezone_set('America/Sao_Paulo');
 $TOKEN = 'TROQUE_A_CHAVE';
 $SENHA_HASH = 'TROQUE_A_SENHA_HASH';
+require_once __DIR__ . '/senha.inc.php';
 function fim($c, $d) { http_response_code($c); echo json_encode($d, JSON_UNESCAPED_UNICODE); exit; }
 if (!hash_equals($TOKEN, (string)($_REQUEST['token'] ?? ''))) fim(403, ['ok' => false, 'msg' => 'chave']);
 $dir = __DIR__ . '/limpeza';
@@ -12,7 +13,7 @@ if (!is_dir($dir) && !mkdir($dir, 0755, true)) fim(500, ['ok' => false, 'msg' =>
 $arq = "$dir/limpeza.json";
 $padrao = ['definida' => false, 'hospedes' => 2, 'pet' => false, 'berco' => false, 'tipo' => 'padrao', 'data' => '', 'atualizado' => ''];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-  if (!password_verify((string)($_POST['senha'] ?? ''), $SENHA_HASH)) { sleep(2); fim(403, ['ok' => false, 'msg' => 'senha']); }
+  if (!password_verify((string)($_POST['senha'] ?? ''), hash_atual($SENHA_HASH))) { sleep(2); fim(403, ['ok' => false, 'msg' => 'senha']); }
   $h = (int)($_POST['hospedes'] ?? 0);
   if ($h < 1 || $h > 4) fim(400, ['ok' => false, 'msg' => 'hospedes']);
   $pet = ($_POST['pet'] ?? '') === 'sim';

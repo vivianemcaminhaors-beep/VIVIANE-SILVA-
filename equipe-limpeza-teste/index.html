@@ -221,6 +221,10 @@ pre{white-space:pre-wrap;background:#fff;border-radius:12px;padding:10px;border:
 .como{background:#fff;border-radius:12px;padding:10px 12px;margin:10px 0}.como summary{font-weight:700;cursor:pointer}.btn.sec{background:#fff;color:var(--teal,#0b3a53);border:2px solid var(--teal,#0b3a53)}.btn.ok2{background:#1b8a4a}
 </style></head><body><div class="wrap">
 <nav class="goto" id="goto" aria-label="Ir para qualquer parte"></nav>
+<div id="gate" class="hide" style="position:fixed;inset:0;z-index:99;background:var(--paper);display:flex;flex-direction:column;align-items:center;padding:56px 20px;overflow:auto">
+<img src="logo-mare.png" alt="Maré" style="width:120px;margin-bottom:18px"><h1 style="margin:0 0 6px">Quem é você?</h1><p style="margin:0 0 24px;color:#4F6B70">Escolha para entrar.</p>
+<button type="button" id="gEq" style="width:100%;max-width:420px;text-align:left;background:var(--teal);color:#fff;border:0;border-radius:14px;padding:18px;margin-bottom:12px;font-size:17px;font-weight:600;font-family:inherit"><span style="font-size:30px;margin-right:12px">🧹</span>Equipe de limpeza<small style="display:block;font-weight:400;font-size:13.5px;color:#DDEBE6;margin:2px 0 0 46px">Cômodos, checklist, fotos e vídeo</small></button>
+<a href="adm.html" style="width:100%;max-width:420px;display:block;text-decoration:none;background:#fff;color:var(--teal);border:1px solid var(--line);border-radius:14px;padding:18px;font-size:17px;font-weight:600"><span style="font-size:30px;margin-right:12px">🔐</span>Administradora<small style="display:block;font-weight:400;font-size:13.5px;color:#4F6B70;margin:2px 0 0 46px">Editar e ver o histórico</small></a></div>
 <header><img alt="Maré" id="logoMare" src="logo-mare.png"></header>
 <main>
 <section id="home">
@@ -228,7 +232,7 @@ pre{white-space:pre-wrap;background:#fff;border-radius:12px;padding:10px;border:
 <div class="obsx" data-obsx="full" role="note"></div>
 <div class="prog"><span>Toque na foto do cômodo</span><span id="gp"></span></div>
 <div class="grid" id="rooms"></div>
-<div class="lousa"><h3>📌 Lousa de recados</h3><div id="lousaSt" style="font-size:12px;color:#5b6b6f"></div><div id="lousaLista"></div><button class="btn gold" id="novoRecado" style="width:100%;margin-top:6px">➕ Novo recado</button><div style="font-size:12px;color:#5b6b6f;margin-top:6px">Todos podem escrever, editar e apagar. Fica salvo para todo mundo ver.</div></div>
+<div class="lousa" id="lousa"><h3>📌 Lousa de recados</h3><div id="lousaSt" style="font-size:12px;color:#5b6b6f"></div><div id="lousaLista"></div><button class="btn gold" id="novoRecado" style="width:100%;margin-top:6px">➕ Novo recado</button><div style="font-size:12px;color:#5b6b6f;margin-top:6px">Todos podem escrever, editar e apagar. Fica salvo para todo mundo ver.</div></div>
 <div class="lousa" id="sessaoBox" style="background:#fff"></div>
 <div class="cfg">
  <div id="cfgFixa" class="cfgfixa hide"></div>
@@ -242,7 +246,7 @@ pre{white-space:pre-wrap;background:#fff;border-radius:12px;padding:10px;border:
 <button class="btn" id="abrirLista" style="margin-top:14px;width:100%">📂 Minhas fotos e vídeos</button>
 <div id="stGeral" style="text-align:center;font-size:14px;margin-top:6px"></div>
 <button class="btn ghost" id="reset" style="margin-top:14px">Começar nova limpeza</button>
-<div style="text-align:center;margin:22px 0 6px"><a href="adm.html" style="color:#5b6b6f;font-size:13px;text-decoration:underline">🔐 Área da administradora</a></div>
+<div style="text-align:center;margin:22px 0 6px"><a href="adm.html" style="color:#5b6b6f;font-size:13px;text-decoration:underline">🔐 Área da administradora</a> · <a href="#" id="trocaPerfil" style="color:#5b6b6f;font-size:13px;text-decoration:underline">Trocar perfil</a></div>
 
 </section>
 <section id="room" class="hide">
@@ -957,5 +961,9 @@ async function iniciar(){
  history.replaceState({view:'home'},'');
  applyView({view:'home'});
  todos.then(()=>{if(RESV_LIVE&&D&&D.agenda)D.agenda.reservas=RESV_LIVE;if(marca()!==antes){CAL=null;applyView(CUR)}})}
+(function(){const g=document.getElementById('gate');let ok=false;try{ok=localStorage.getItem('marePerfil')==='equipe'}catch(e){}
+ if(ok||location.hash==='#lousa')g.classList.add('hide');else g.classList.remove('hide');
+ document.getElementById('gEq').onclick=()=>{try{localStorage.setItem('marePerfil','equipe')}catch(e){}g.classList.add('hide')};
+ document.getElementById('trocaPerfil').onclick=e=>{e.preventDefault();try{localStorage.removeItem('marePerfil')}catch(x){}g.classList.remove('hide');window.scrollTo(0,0)}})();
 iniciar();
 </script></body></html>

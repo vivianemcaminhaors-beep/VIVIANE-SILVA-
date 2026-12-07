@@ -5,6 +5,7 @@ header('Cache-Control: no-store');
 date_default_timezone_set('America/Sao_Paulo');
 $TOKEN = 'TROQUE_A_CHAVE';
 $SENHA_HASH = 'TROQUE_A_SENHA_HASH';
+require_once __DIR__ . '/senha.inc.php';
 function fim($c, $d) { http_response_code($c); echo json_encode($d, JSON_UNESCAPED_UNICODE); exit; }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') fim(405, ['ok' => false, 'msg' => 'metodo']);
 $dir = __DIR__ . '/historico';
@@ -27,7 +28,7 @@ if ($a === 'sessao') {
   fim(200, ['ok' => true]);
 }
 
-function senha_ok() { global $SENHA_HASH; if (!password_verify((string)($_POST['senha'] ?? ''), $SENHA_HASH)) { sleep(2); fim(403, ['ok' => false, 'msg' => 'senha']); } }
+function senha_ok() { global $SENHA_HASH; if (!password_verify((string)($_POST['senha'] ?? ''), hash_atual($SENHA_HASH))) { sleep(2); fim(403, ['ok' => false, 'msg' => 'senha']); } }
 if ($a === 'arq') { // entrega foto/vídeo só com a senha da administradora
   senha_ok();
   $d = (string)($_POST['d'] ?? ''); $n = (string)($_POST['n'] ?? '');
@@ -58,7 +59,7 @@ if ($a === 'apagar') { // a administradora apaga uma mídia ou uma limpeza intei
   fim(200, ['ok' => true]);
 }
 if ($a === 'lista') {
-  if (!password_verify((string)($_POST['senha'] ?? ''), $SENHA_HASH)) { sleep(2); fim(403, ['ok' => false, 'msg' => 'senha']); }
+  if (!password_verify((string)($_POST['senha'] ?? ''), hash_atual($SENHA_HASH))) { sleep(2); fim(403, ['ok' => false, 'msg' => 'senha']); }
   $out = [];
   foreach (glob("$dir/s-*.json") ?: [] as $f) {
     $s = json_decode((string)file_get_contents($f), true);
